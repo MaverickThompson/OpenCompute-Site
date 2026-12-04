@@ -1,6 +1,6 @@
 # OpenCompute Lab website
 
-The public landing page for OpenCompute Lab, a student project that lets a small AI club share its own GPU. It only describes the project: the platform itself is invite-only, runs on club hardware and is not reachable from here.
+The public landing page for OpenCompute Lab, a student project that lets students share campus computers for approved AI jobs. It only describes the project: the platform itself is for signed-in members, runs on campus computers and is not reachable from here.
 
 Live at https://maverickthompson.github.io/OpenCompute-Site/
 
