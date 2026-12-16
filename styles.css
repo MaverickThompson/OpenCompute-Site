@@ -420,3 +420,11 @@ figure { margin: 0; }
   .campus-credit { bottom: auto; top: 8px; right: 12px; left: 12px; text-align: center; }
   .campus-stage:not(.live) .campus-side { display: none; }
 }
+
+/* Student survey section */
+.student-survey { background: var(--pale); color: var(--midnight); padding-block: clamp(40px, 8vw, 85px); }
+.student-survey-inner { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+.student-survey h2 { font-size: clamp(34px, 5vw, 60px); margin-block: 8px 12px; }
+.student-survey .btn { margin-top: 18px; }
+.student-survey-qr { display: grid; justify-items: center; gap: 6px; color: inherit; font-size: 14px; }
+.student-survey-qr img { display: block; width: 160px; height: 160px; }
