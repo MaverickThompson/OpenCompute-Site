@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Help shape OpenCompute Lab in a two-minute St. Thomas student survey.">
+  <title>Student survey · OpenCompute Lab</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="survey.css">
+  <script src="survey.js" defer></script>
+</head>
+<body>
+<div id="opencompute-survey" data-active-page="0">
+  <div class="oc-layout">
+    <aside class="oc-cover">
+      <p class="oc-kicker">ST. THOMAS STUDENT SURVEY</p>
+      <h1>Help shape<br>OpenCompute Lab.</h1>
+      <p>I’m a St. Thomas student building a free website where students in any major could use campus computers to make things, work on projects, and get through everyday schoolwork.</p>
+      <div class="oc-meta"><span><i data-lucide="clock-3" aria-hidden="true"></i> About 2 minutes</span><span><i data-lucide="lock-keyhole" aria-hidden="true"></i> Anonymous unless you share your email</span></div>
+      <div class="oc-gpu-showcase">
+        <div class="oc-gpu-stage" aria-hidden="true">
+          <div class="oc-gpu-shadow"></div>
+          <div class="gpu">
+    <div class="f front"><div class="fan"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#18283F" stroke="#DCEAF5" stroke-opacity=".5" stroke-width="1.5"/><g class="blades" fill="#DCEAF5"><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(0.00 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(51.43 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(102.86 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(154.29 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(205.72 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(257.15 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(308.58 50 50)"/></g><circle cx="50" cy="50" r="11" fill="#FAF8F2"/><circle cx="50" cy="50" r="3" fill="#4267AB"/></svg></div><div class="fan"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#18283F" stroke="#DCEAF5" stroke-opacity=".5" stroke-width="1.5"/><g class="blades" fill="#DCEAF5"><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(0.00 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(51.43 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(102.86 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(154.29 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(205.72 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(257.15 50 50)"/><path d="M50 50 C52 35 59 22 68 15 C65 29 60 40 50 50Z" transform="rotate(308.58 50 50)"/></g><circle cx="50" cy="50" r="11" fill="#FAF8F2"/><circle cx="50" cy="50" r="3" fill="#4267AB"/></svg></div></div>
+    <div class="f back"><span>OpenCompute Lab</span></div>
+    <div class="f top"><b></b></div>
+    <div class="f bottom"><div class="pins"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div class="f left"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="f right"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <button type="button" class="oc-gpu-toggle">Pause GPU animation</button>
+      </div>
+    </aside>
+    <main class="oc-panel">
+      <nav class="oc-steps" aria-label="Survey sections">
+        <button type="button" data-step="0" aria-current="step">About you</button>
+        <button type="button" data-step="1">Pick your tools</button>
+        <button type="button" data-step="2">Your ideas</button>
+      </nav>
+      <form autocomplete="off" novalidate>
+        <section class="oc-page" data-page="0" aria-labelledby="oc-page-one">
+          <h2 id="oc-page-one" tabindex="-1">Tell us about your work</h2>
+          <div data-questions="about"></div>
+        </section>
+        <section class="oc-page" data-page="1" aria-labelledby="oc-page-two" hidden>
+          <p class="oc-tools-eyebrow">St. Thomas student survey · About 2 minutes</p>
+          <h2 id="oc-page-two" tabindex="-1">What would you try first?</h2>
+          <div class="oc-pick"><p>Pick up to three things you’d try in the lab.</p><output aria-live="polite" id="oc-tool-count">0 of 3 selected</output></div>
+          <div class="oc-tools" role="group" aria-labelledby="oc-page-two"></div>
+          <p class="oc-error" data-error="5" role="alert"></p>
+        </section>
+        <section class="oc-page" data-page="2" aria-labelledby="oc-page-three" hidden>
+          <h2 id="oc-page-three" tabindex="-1">What would make it useful?</h2>
+          <div data-questions="ideas"></div>
+          <label class="oc-field">Want to try OpenCompute Lab in a small pilot this spring?
+            <small>Optional. I’ll use it to contact you about the pilot.</small>
+            <input type="email" name="pilot" placeholder="you@stthomas.edu" maxlength="254" autocapitalize="none">
+          </label>
+          <label class="oc-field">What else would you want OpenCompute Lab to do for you?
+            <small>Optional. Think of a class, club, or personal project. What would you give the lab, and what would you want back?</small>
+            <textarea name="jobs" rows="3" maxlength="1500" placeholder="I’d give the lab … and I’d want back …"></textarea>
+          </label>
+        </section>
+        <p class="oc-error" data-status role="alert"></p>
+        <div class="oc-footer">
+          <button type="button" data-back hidden>← Back</button>
+          <button type="button" data-next>Continue <span aria-hidden="true">→</span></button>
+          <button type="submit" data-submit hidden>Submit survey</button>
+        </div>
+      </form>
+      <section class="oc-page oc-done" hidden>
+        <h2 tabindex="-1">Thanks for sharing your feedback.</h2>
+        <p>Your response was saved. It will help shape what OpenCompute Lab builds for students.</p>
+        <a href="../#top" target="_parent">Back to OpenCompute Lab</a>
+      </section>
+    </main>
+  </div>
+</div>
+<noscript><p>Please enable JavaScript to take the survey.</p></noscript>
+</body>
+</html>

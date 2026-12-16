@@ -421,10 +421,18 @@ figure { margin: 0; }
   .campus-stage:not(.live) .campus-side { display: none; }
 }
 
-/* Student survey section */
-.student-survey { background: var(--pale); color: var(--midnight); padding-block: clamp(40px, 8vw, 85px); }
-.student-survey-inner { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
-.student-survey h2 { font-size: clamp(34px, 5vw, 60px); margin-block: 8px 12px; }
-.student-survey .btn { margin-top: 18px; }
-.student-survey-qr { display: grid; justify-items: center; gap: 6px; color: inherit; font-size: 14px; }
-.student-survey-qr img { display: block; width: 160px; height: 160px; }
+/* Survey navigation and embedded form */
+.nav-right .nav-survey { padding-inline: 12px; }
+.nav-right .nav-survey[aria-current="location"] { background: var(--midnight); color: var(--ivory); }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .nav:has(.nav-survey) .nav-left { gap: 12px; }
+  .nav:has(.nav-survey) .nav-right .btn { padding-inline: 11px; }
+}
+@media (max-width: 380px) {
+  .nav:has(.nav-survey) { gap: 6px; padding-left: 10px; }
+  .nav:has(.nav-survey) .nav-right { gap: 4px; }
+  .nav:has(.nav-survey) .nav-right .btn { padding-inline: 9px; }
+}
+.student-survey { background: var(--pale); color: var(--midnight); padding-block: 16px 32px; scroll-margin-top: 82px; }
+.student-survey-form { display: block; width: 100%; height: 640px; border: 0; background: var(--ivory); }
+.student-survey-share { margin-top: 12px; font-size: 14px; }
