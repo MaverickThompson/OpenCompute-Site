@@ -29,7 +29,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="#18283F" stroke-width="1.8" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#4267AB" stroke="none"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></svg>
       <span class="logo-word">OpenCompute Lab</span>
     </a>
-    <div class="nav-right"><a class="btn secondary" href="https://lab.opencomputelab.me">Sign in</a><a class="btn primary nav-invite" href="#join">Request an invite</a></div>
+    <div class="nav-right"><a class="btn secondary nav-survey" href="#student-survey">Survey</a><a class="btn secondary" href="https://lab.opencomputelab.me">Sign in</a><a class="btn primary nav-invite" href="#join">Request an invite</a></div>
   </header>
 </div>
 
@@ -283,18 +283,10 @@
     <div class="join-r"><div class="mini" data-spin><div class="gpu" data-gpu></div></div></div>
   </section>
 
-  <section class="wrap student-survey" id="student-survey" aria-labelledby="studentSurveyTitle">
-    <div class="inner student-survey-inner">
-      <div>
-        <p class="label">St. Thomas students</p>
-        <h2 class="display" id="studentSurveyTitle">Help shape OpenCompute Lab</h2>
-        <p class="lede">Which tools would you use for a class, club, or personal project? Tell me in this two-minute survey.</p>
-        <a class="btn primary" href="survey/">Take the student survey</a>
-      </div>
-      <a class="student-survey-qr" href="survey/" aria-label="Open the student survey">
-        <img src="survey/2026-12-16-opencompute-survey-qr.png" alt="" width="160" height="160">
-        <span>Scan to take the survey</span>
-      </a>
+  <section class="wrap student-survey" id="student-survey" aria-label="Student survey" hidden>
+    <div class="inner">
+      <iframe id="student-survey-form" class="student-survey-form" title="OpenCompute Lab student survey"></iframe>
+      <p class="student-survey-share"><a href="survey/2026-12-16-opencompute-survey-qr.png">Get the survey QR code</a></p>
     </div>
   </section>
 
@@ -329,7 +321,7 @@
         </div>
         <div class="foot-col">
           <h3 class="label">Privacy</h3>
-          <p>This page uses no tracking cookies. The separate student survey asks for an email only if you want to hear about the pilot. The platform itself is invite-only.</p>
+          <p>This page uses no tracking cookies. The student survey asks for an email only if you want to hear about the pilot. The platform itself is invite-only.</p>
         </div>
       </div>
       <p class="wordmark"><span>OpenCompute Lab</span></p>
@@ -339,5 +331,6 @@
 </main>
 
 <script src="main.js"></script>
+<script src="survey/tab.js" defer></script>
 </body>
 </html>
