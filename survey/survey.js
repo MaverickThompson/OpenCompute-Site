@@ -4,17 +4,37 @@
   const form = root.querySelector('form');
   const questions = {
     about: [
-      [1, 'What area best describes your major or intended major?', 'select', ['Business, finance, or economics', 'Engineering', 'Computer science or data science', 'Natural sciences, math, or health', 'Arts, film, music, or media', 'Humanities, social sciences, or education', 'Undecided', 'Other']],
+      [1, 'What’s your major or intended major?', 'major'],
       [2, 'What year are you?', 'select', ['First-year', 'Sophomore', 'Junior', 'Senior', 'Graduate student', 'Other']],
-      [3, 'What has taken the most time on your classwork or personal projects this semester?', 'checkbox', ['Keeping track of readings, deadlines, or what to study', 'Finding information or making sense of readings and notes', 'Making sense of data or survey responses', 'Editing audio, video, or images', 'Designing, building, or testing something', 'Something else', 'None of these'], 2],
-      [4, 'What has made it harder to finish a class assignment or personal project this semester?', 'checkbox', ['I spent too much time doing repetitive work', 'I wasn’t sure where to start or which tool to use', 'The software I needed cost too much or was hard to access', 'The tool took too long to learn or set up', 'My computer struggled to run what I needed', 'Something else', 'None of these']]
+      [3, 'What has taken up the most time in your classwork or personal projects this semester?', 'checkbox', ['Keeping track of readings or deadlines', 'Finding information or making sense of readings and notes', 'Making sense of data or survey responses', 'Editing audio, video, or images', 'Designing, building, or testing something', 'Understanding concepts', 'Not knowing what to study', 'Something else', 'None of these']],
+      [4, 'What has made class assignments or personal projects harder to finish this semester?', 'checkbox', ['Too much repetitive work', 'Not knowing where to start or which tool to use', 'Software that cost too much or was hard to get', 'Tools that took too long to learn or set up', 'My computer couldn’t run what I needed', 'Something else', 'None of these']]
     ],
     ideas: [
       [6, 'How useful would a free site like this be to you?', 'radio', ['1 — Not at all useful', '2 — Slightly useful', '3 — Moderately useful', '4 — Very useful', '5 — Extremely useful']],
       [7, 'What would you use OpenCompute Lab for?', 'radio', ['Classes', 'My own projects', 'Both', 'Neither']],
-      [8, 'Would you use a place to showcase what you’ve built, for example to share with potential employers?', 'radio', ['Yes', 'Maybe', 'No']]
+      [8, 'Would you want a place to show off what you’ve made?', 'radio', ['Yes', 'Maybe', 'No']]
     ]
   };
+  // Every undergraduate major in St. Thomas's Program Finder (Dec 2026), grouped by college.
+  // The number is the old "area" answer (0 business, 1 engineering, 2 computing, 3 science and health,
+  // 4 arts and media, 5 humanities, social sciences and education), kept so earlier responses still compare.
+  const majorGroups = [
+    ['Opus College of Business', 0, ['Business - Accounting', 'Business - Business Administration', 'Business - Business Communication', 'Business - Entrepreneurship', 'Business - Financial Management', 'Business - Human Resources Management', 'Business - International Business', 'Business - Law & Compliance', 'Business - Leadership & Management', 'Business - Marketing Management', 'Business - Operations and Supply Chain Management', 'Business - Real Estate Studies']],
+    ['College of Engineering', 1, ['Engineering - Civil', 'Engineering - Computer', 'Engineering - Electrical', 'Engineering - Mechanical']],
+    ['Computing, data and math', 2, ['Computer Science', 'Data Analytics', 'Data Science', 'Statistics', 'Mathematics', 'Actuarial Science']],
+    ['Economics', 0, ['Economics', 'Economics - Business', 'Economics - International', 'Economics - Mathematical', 'Economics - Public Policy']],
+    ['Natural sciences', 3, ['Biochemistry', 'Biology', 'Biology of Global Health', 'Chemistry', 'Environmental Science', 'Geographic Information Systems', 'Geology', 'Neuroscience', 'Physics']],
+    ['Morrison Family College of Health', 3, ['Exercise Science', 'Health Promotion & Wellness', 'Nursing', 'Nutrition', 'Public Health', 'Social Work']],
+    ['Arts, film, music and media', 4, ['Art History', 'Digital Media Arts', 'Film Studies', 'Journalism', 'Music', 'Music - Business', 'Music - Performance', 'Strategic Communication: Advertising and Public Relations']],
+    ['Humanities and social sciences', 5, ['Catholic Studies', 'Classics', 'Communication Studies', 'Criminal Justice', 'English - Creative Writing', 'English - Literature and Writing', 'English - Professional Writing', 'Environmental Studies', 'Family Studies', 'French', 'German', 'History', 'International Studies', 'Justice and Peace Studies', 'Philosophy', 'Philosophy - Saint John Vianney', 'Political Science', 'Psychology', 'Sociology', 'Spanish', 'Theology', 'Women, Gender, and Sexuality Studies']],
+    ['School of Education', 5, ['Education - Elementary Education', 'Education - Special Education', 'Chemistry (9-12)', 'Communication Arts and Literature (5-12)', 'Life Sciences Education (9-12)', 'Mathematics Education (5-12)', 'Physics Education (9-12)', 'Social Studies (5-12)', 'World Languages and Culture (K-12)']],
+    ['Pre-professional tracks', 3, ['Pre-Medicine', 'Pre-Health Professions', 'Pre-Law']]
+  ];
+  const majorArea = new Map(majorGroups.flatMap(([, area, names]) => names.map(name => [name, area])));
+  majorArea.set('Pre-Law', 5);
+  const undecided = 'Undecided';
+  const typeOwn = 'My major isn’t listed (type it)';
+
   const jobs = [
     ['calendar-days', 'Put every class deadline on one calendar.', 'Upload your syllabi to pull the due dates into one place.'],
     ['audio-lines', 'Turn a lecture recording into text.', 'Get a transcript you can search when studying.'],
@@ -32,10 +52,15 @@
 
   for (const [section, group] of Object.entries(questions)) {
     const container = root.querySelector(`[data-questions="${section}"]`);
-    for (const [number, title, type, options, limit] of group) {
+    for (const [number, title, type, options] of group) {
       const name = `oc-q${number}`;
       const heading = `<legend id="${name}-title">${title}</legend>`;
-      const instruction = limit ? `Pick up to ${limit}.` : 'Select all that apply.';
+      const instruction = 'Select all that apply.';
+      if (type === 'major') {
+        const groups = majorGroups.map(([label, , names]) => `<optgroup label="${label}">${names.map(option => `<option>${option}</option>`).join('')}</optgroup>`).join('');
+        container.insertAdjacentHTML('beforeend', `<fieldset>${heading}<small>Pick it from the list, or choose the last option to type it.</small><select name="${name}" aria-labelledby="${name}-title"><option value="">Choose one</option><option>${undecided}</option>${groups}<option>${typeOwn}</option></select><label class="oc-field oc-major-own" hidden>Type your major<input type="text" name="major-own" maxlength="120" autocomplete="off" placeholder="For example, Studio Art and Philosophy"></label><p class="oc-error" data-error="${number}" role="alert"></p></fieldset>`);
+        continue;
+      }
       const choices = type === 'select'
         ? `<select name="${name}" aria-labelledby="${name}-title"><option value="">Choose one</option>${options.map(option => `<option>${option}</option>`).join('')}</select>`
         : options.map(option => `<label class="oc-choice"><input type="${type}" name="${name}" value="${option}"><span>${option}</span></label>`).join('');
@@ -135,7 +160,6 @@
     const input = event.target;
     if (input.type !== 'checkbox') return;
     const number = Number(input.name.slice(4));
-    const limit = { 3: 2, 5: 3 }[number];
     const error = root.querySelector(`[data-error="${number}"]`);
     const isNone = input.value === 'None of these';
     const choices = selected(input.name);
@@ -145,10 +169,6 @@
     } else if (input.checked) {
       const none = choices.find(choice => choice.value === 'None of these');
       if (none) none.checked = false;
-      if (limit && selected(input.name).length > limit) {
-        input.checked = false;
-        error.textContent = `Pick up to ${limit}. Uncheck an option to choose another.`;
-      }
     }
     if (number === 5) {
       if (input.checked && !isNone && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -159,9 +179,22 @@
       }
       count.textContent = selected(input.name).some(choice => choice.value === 'None of these')
         ? 'None selected'
-        : `${selected(input.name).length} of 3 selected`;
+        : `${selected(input.name).length} selected`;
     }
   });
+
+  const majorSelect = form.elements.namedItem('oc-q1');
+  const majorOwnLabel = root.querySelector('.oc-major-own');
+  const majorOwn = form.elements.namedItem('major-own');
+  majorSelect.addEventListener('change', () => {
+    const typing = majorSelect.value === typeOwn;
+    majorOwnLabel.hidden = !typing;
+    root.querySelector('[data-error="1"]').textContent = '';
+    if (typing) majorOwn.focus();
+  });
+  function majorText() {
+    return majorSelect.value === typeOwn ? majorOwn.value.trim() : majorSelect.value;
+  }
 
   tabs.forEach(tab => tab.addEventListener('click', () => showPage(Number(tab.dataset.step))));
   back.addEventListener('click', () => showPage(current - 1));
@@ -173,20 +206,34 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (current !== pages.length - 1 || submit.disabled) return;
-    const answers = Array.from({ length: 8 }, (_, index) => {
+    // Full answers as words, so every new choice is kept.
+    const picked = Array.from({ length: 8 }, (_, index) => {
+      if (index === 0) return majorText() ? [majorText()] : [];
       const controls = Array.from(form.querySelectorAll(`[name="oc-q${index + 1}"]`));
-      if (controls[0] instanceof HTMLSelectElement) {
-        return controls[0].selectedIndex > 0 ? [controls[0].selectedIndex - 1] : [];
-      }
-      return controls.flatMap((control, option) => control.checked ? [option] : []);
+      if (controls[0] instanceof HTMLSelectElement) return controls[0].value ? [controls[0].value] : [];
+      return controls.filter(control => control.checked).map(control => control.value);
     });
-    const missing = answers.findIndex(choices => choices.length === 0);
+    const missing = picked.findIndex(choices => choices.length === 0);
     if (missing >= 0) {
       showPage(missing < 4 ? 0 : missing === 4 ? 1 : 2);
-      status.textContent = `Please answer question ${missing + 1} before submitting.`;
-      form.querySelector(`[name="oc-q${missing + 1}"]`).focus();
+      status.textContent = missing === 0 && majorSelect.value === typeOwn
+        ? 'Please type your major before submitting.'
+        : `Please answer question ${missing + 1} before submitting.`;
+      (missing === 0 && majorSelect.value === typeOwn ? majorOwn : form.querySelector(`[name="oc-q${missing + 1}"]`)).focus();
       return;
     }
+    // The same numbered answers the survey saved before, so old and new responses line up:
+    // question 1 as its old area, and question 3's two new choices counted as "Something else".
+    const major = picked[0][0];
+    const area = major === undecided ? 6 : majorArea.has(major) ? majorArea.get(major) : 7;
+    const q3Old = { 5: 5, 6: 5, 7: 5, 8: 6 };
+    const answers = picked.map((choices, index) => {
+      if (index === 0) return [area];
+      const controls = Array.from(form.querySelectorAll(`[name="oc-q${index + 1}"]`));
+      if (controls[0] instanceof HTMLSelectElement) return [controls[0].selectedIndex - 1];
+      const numbers = controls.flatMap((control, option) => control.checked ? [option] : []);
+      return index === 2 ? [...new Set(numbers.map(option => q3Old[option] ?? option))] : numbers;
+    });
     const email = form.elements.pilot.value.trim();
     if (email && !/^[^\s@]+@stthomas\.edu$/i.test(email)) {
       status.textContent = 'Enter a St. Thomas email address or leave it blank.';
@@ -198,13 +245,25 @@
     submit.textContent = 'Saving…';
     status.textContent = '';
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: responseId, answers, email, jobs: form.elements.jobs.value }),
-        signal: AbortSignal.timeout(12000)
-      });
-      if (!response.ok || !(await response.json()).saved) throw new Error('Save failed');
+      const jobs = form.elements.jobs.value;
+      const save = async body => {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(12000)
+        });
+        return response.ok && (await response.json().catch(() => ({}))).saved === true;
+      };
+      let saved = await save({ id: responseId, answers, email, jobs, major, picked });
+      if (!saved) {
+        // If the saving service only takes the original fields and limits, save that form
+        // (first 2 for question 3, first 3 tools) with the full picks written into the free-text answer.
+        const limited = answers.map((choices, index) => index === 2 ? choices.slice(0, 2) : index === 4 ? choices.slice(0, 3) : choices);
+        const note = `[Major: ${major}] [Q3: ${picked[2].join('; ')}] [Q4: ${picked[3].join('; ')}] [Tools: ${picked[4].join('; ')}]`;
+        saved = await save({ id: responseId, answers: limited, email, jobs: `${jobs}\n\n${note}`.trim().slice(0, 1500) });
+      }
+      if (!saved) throw new Error('Save failed');
       form.hidden = true;
       steps.hidden = true;
       done.hidden = false;
