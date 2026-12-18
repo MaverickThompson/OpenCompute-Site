@@ -33,7 +33,7 @@
   const majorArea = new Map(majorGroups.flatMap(([, area, names]) => names.map(name => [name, area])));
   majorArea.set('Pre-Law', 5);
   const undecided = 'Undecided';
-  const typeOwn = 'My major isn’t listed (type it)';
+  const allMajors = [undecided, ...majorGroups.flatMap(([, , names]) => names)];
 
   const jobs = [
     ['calendar-days', 'Put every class deadline on one calendar.', 'Upload your syllabi to pull the due dates into one place.'],
@@ -57,8 +57,7 @@
       const heading = `<legend id="${name}-title">${title}</legend>`;
       const instruction = 'Select all that apply.';
       if (type === 'major') {
-        const groups = majorGroups.map(([label, , names]) => `<optgroup label="${label}">${names.map(option => `<option>${option}</option>`).join('')}</optgroup>`).join('');
-        container.insertAdjacentHTML('beforeend', `<fieldset>${heading}<small>Pick it from the list, or choose the last option to type it.</small><select name="${name}" aria-labelledby="${name}-title"><option value="">Choose one</option><option>${undecided}</option>${groups}<option>${typeOwn}</option></select><label class="oc-field oc-major-own" hidden>Type your major<input type="text" name="major-own" maxlength="120" autocomplete="off" placeholder="For example, Studio Art and Philosophy"></label><p class="oc-error" data-error="${number}" role="alert"></p></fieldset>`);
+        container.insertAdjacentHTML('beforeend', `<fieldset>${heading}<small>Start typing and pick your major, or type it in if it isn’t listed.</small><div class="oc-combo"><input type="text" name="${name}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${name}-list" aria-labelledby="${name}-title" maxlength="120" autocomplete="off" spellcheck="false" placeholder="For example, Biology"><ul class="oc-suggest" id="${name}-list" role="listbox" hidden></ul></div><p class="oc-error" data-error="${number}" role="alert"></p></fieldset>`);
         continue;
       }
       const choices = type === 'select'
@@ -183,17 +182,66 @@
     }
   });
 
-  const majorSelect = form.elements.namedItem('oc-q1');
-  const majorOwnLabel = root.querySelector('.oc-major-own');
-  const majorOwn = form.elements.namedItem('major-own');
-  majorSelect.addEventListener('change', () => {
-    const typing = majorSelect.value === typeOwn;
-    majorOwnLabel.hidden = !typing;
+  const majorInput = form.elements.namedItem('oc-q1');
+  const suggest = root.querySelector('#oc-q1-list');
+  let matches = [];
+  let active = -1;
+  const fold = text => text.toLowerCase().normalize('NFKD').replace(/[^\w ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function findMajors(text) {
+    const query = fold(text);
+    if (!query) return [];
+    const sorted = [...allMajors].sort((a, b) => a.localeCompare(b));
+    const starts = sorted.filter(major => fold(major).startsWith(query));
+    const words = sorted.filter(major => !starts.includes(major) && fold(major).split(' ').some(word => word.startsWith(query)));
+    return [...starts, ...words];
+  }
+  function showSuggestions() {
+    matches = findMajors(majorInput.value);
+    active = -1;
+    suggest.innerHTML = matches.map((major, index) => `<li role="option" id="oc-q1-opt-${index}" aria-selected="false">${major}</li>`).join('');
+    const open = matches.length > 0 && !(matches.length === 1 && matches[0] === majorInput.value);
+    suggest.hidden = !open;
+    majorInput.setAttribute('aria-expanded', String(open));
+    majorInput.removeAttribute('aria-activedescendant');
+  }
+  function closeSuggestions() {
+    suggest.hidden = true;
+    majorInput.setAttribute('aria-expanded', 'false');
+    majorInput.removeAttribute('aria-activedescendant');
+  }
+  function choose(major) {
+    majorInput.value = major;
+    closeSuggestions();
+  }
+  function highlight(index) {
+    active = index;
+    suggest.querySelectorAll('li').forEach((item, itemIndex) => item.setAttribute('aria-selected', String(itemIndex === index)));
+    if (index >= 0) {
+      majorInput.setAttribute('aria-activedescendant', `oc-q1-opt-${index}`);
+      suggest.children[index].scrollIntoView({ block: 'nearest' });
+    }
+  }
+  majorInput.addEventListener('input', () => {
     root.querySelector('[data-error="1"]').textContent = '';
-    if (typing) majorOwn.focus();
+    showSuggestions();
   });
+  majorInput.addEventListener('focus', showSuggestions);
+  majorInput.addEventListener('keydown', event => {
+    if (suggest.hidden) return;
+    if (event.key === 'ArrowDown') { event.preventDefault(); highlight((active + 1) % matches.length); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); highlight(active <= 0 ? matches.length - 1 : active - 1); }
+    else if (event.key === 'Enter' && active >= 0) { event.preventDefault(); choose(matches[active]); }
+    else if (event.key === 'Escape') closeSuggestions();
+  });
+  suggest.addEventListener('mousedown', event => event.preventDefault());
+  suggest.addEventListener('click', event => {
+    const item = event.target.closest('li');
+    if (item) choose(item.textContent);
+  });
+  majorInput.addEventListener('blur', closeSuggestions);
   function majorText() {
-    return majorSelect.value === typeOwn ? majorOwn.value.trim() : majorSelect.value;
+    const typed = majorInput.value.trim();
+    return allMajors.find(major => fold(major) === fold(typed)) ?? typed;
   }
 
   tabs.forEach(tab => tab.addEventListener('click', () => showPage(Number(tab.dataset.step))));
@@ -216,10 +264,8 @@
     const missing = picked.findIndex(choices => choices.length === 0);
     if (missing >= 0) {
       showPage(missing < 4 ? 0 : missing === 4 ? 1 : 2);
-      status.textContent = missing === 0 && majorSelect.value === typeOwn
-        ? 'Please type your major before submitting.'
-        : `Please answer question ${missing + 1} before submitting.`;
-      (missing === 0 && majorSelect.value === typeOwn ? majorOwn : form.querySelector(`[name="oc-q${missing + 1}"]`)).focus();
+      status.textContent = `Please answer question ${missing + 1} before submitting.`;
+      form.querySelector(`[name="oc-q${missing + 1}"]`).focus();
       return;
     }
     // The same numbered answers the survey saved before, so old and new responses line up:
