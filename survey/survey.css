@@ -354,3 +354,12 @@
   #opencompute-survey .oc-gpu-showcase { margin-top: 13px; }
   #opencompute-survey .oc-gpu-stage { max-width: 250px; }
 }
+#opencompute-survey .oc-combo { position: relative; }
+#opencompute-survey .oc-suggest {
+  position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
+  max-height: 264px; overflow-y: auto; background: var(--oc-panel); border: 1px solid var(--oc-border); border-radius: 9px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / .12);
+}
+#opencompute-survey .oc-suggest[hidden] { display: none; }
+#opencompute-survey .oc-suggest li { padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1.3; }
+#opencompute-survey .oc-suggest li:hover, #opencompute-survey .oc-suggest li[aria-selected=true] { background: var(--oc-soft); }
