@@ -7,6 +7,7 @@ export function splitWords() {
     const lag = +(el.dataset.lag || 0);
     el.innerHTML = '<span class="lw">' + el.textContent.trim().split(' ').map((w, i) => `<span class="wd" style="transition-delay:${lag + i * 25}ms">${w}</span>`).join(' ') + '</span>';
   });
+  $('#heroTitle').classList.add('pre', 'snap');
   /* small text: each word rises and untips, 50 ms apart (brought back on the owner's ask) */
   document.querySelectorAll('[data-small]').forEach(el => {
     const d0 = el.classList.contains('hero-note') ? 700 : +(el.dataset.delay || 0);
@@ -22,6 +23,7 @@ export function runLoader() {
     ring.style.strokeDashoffset = 340 * (1 - e);
     if (p < 1) return requestAnimationFrame(load);
     setTimeout(() => {
+      const h = $('#heroTitle'); h.classList.remove('pre'); getComputedStyle(h.querySelector('.wd')).transform; h.classList.remove('snap');   // back below the masks at once, still covered
       $('#loader').classList.add('out');
       document.body.classList.remove('locked'); L && L.start();
       setTimeout(() => { $('#hero').classList.add('go'); st.heroReady = true; }, 250);
