@@ -4,12 +4,13 @@ import { $, L, clamp, ease, reduce, st } from './base.js';
 export function splitWords() {
   /* headline: words in line masks (Lusion timing) */
   document.querySelectorAll('[data-split]').forEach(el => {
+    if (el.querySelector('.lw')) return;   // the hero's are already split in index.html
     const lag = +(el.dataset.lag || 0);
     el.innerHTML = '<span class="lw">' + el.textContent.trim().split(' ').map((w, i) => `<span class="wd" style="transition-delay:${lag + i * 25}ms">${w}</span>`).join(' ') + '</span>';
   });
-  $('#heroTitle').classList.add('pre', 'snap');
   /* small text: each word rises and untips, 50 ms apart (brought back on the owner's ask) */
   document.querySelectorAll('[data-small]').forEach(el => {
+    if (el.querySelector('.sw')) return;
     const d0 = el.classList.contains('hero-note') ? 700 : +(el.dataset.delay || 0);
     el.innerHTML = el.textContent.trim().split(' ').map((w, i) => `<span class="sw" style="--d:${d0 + i * 50}ms">${w}</span>`).join(' ');
   });
