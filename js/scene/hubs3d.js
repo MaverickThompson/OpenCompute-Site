@@ -1,14 +1,14 @@
 // The hub GPUs inside the hubs window: one card per hub with a name plate and a cable bundle, three a page.
 // Six cards are reused for all 25 hubs as you scroll; click one to open that hub.
 import {
-  ACESFilmicToneMapping, AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, Clock,
+  ACESFilmicToneMapping, AmbientLight, BoxGeometry, CanvasTexture, CatmullRomCurve3, Clock,
   CylinderGeometry, DirectionalLight, Group, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Object3D,
-  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, SRGBColorSpace, Scene, TorusGeometry, TubeGeometry,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, SRGBColorSpace, Scene, TorusGeometry,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CARD, COARSE, bladeGeometry, bladeMaterial, bodyMaterial, cableMaterial, chromeMaterial, darkMaterial, frames, metalMaterial, pixelRatio } from './shared.js';
+import { CARD, COARSE, bladeGeometry, bladeMaterial, bodyMaterial, cableMaterial, chromeMaterial, darkMaterial, frames, metalMaterial, moved, pixelRatio, tubeGeometry, writeTube } from './shared.js';
 
 // each cable in a card's bundle: color, radius, offset along the normal, offset along the binormal
 const CABLES = [[0x17171d, .034, 0, 0], [0x2e2e32, .03, .066, .008], [0x26262e, .034, -.066, 0], [0x6e6e74, .026, .033, .058], [0x1c1c24, .032, -.034, .057]];
@@ -76,9 +76,9 @@ export function OCHUBS(canvas, opts) {
     const plate = new Mesh(new PlaneGeometry(3.6, .9), plateMat); scene.add(plate);
     const socket = new Mesh(new RoundedBoxGeometry(.34, .16, .22, 3, .03), dark); socket.position.set(0, H / 2 + .13, -.05); g.add(socket);
     const top = new Object3D(); top.position.set(0, H / 2 + .2, -.05); g.add(top);
-    const wires = CABLES.map((c, k) => { const w = new Mesh(new BufferGeometry(), cableMats[k]); scene.add(w); return w; });
+    const wires = CABLES.map(([, radius], k) => { const w = new Mesh(tubeGeometry(COARSE ? 36 : 64, radius, COARSE ? 6 : 8), cableMats[k]); w.frustumCulled = false; w.visible = false; scene.add(w); return w; });
     scene.add(g);
-    return { g, glow, plateMat, plate, rotors, top, wires, idx: -1 };
+    return { g, glow, plateMat, plate, rotors, top, wires, idx: -1, last: [] };
   }
   const rigs = [...Array(6)].map(makeRig), hubs = opts.hubs;
   function dress(rig, i) {
@@ -126,7 +126,7 @@ export function OCHUBS(canvas, opts) {
       const rig = rigs[i % rigs.length]; dress(rig, i);
       const off = i - at - 1, x0 = off * gap;   // -1, 0, 1 are the three on this page
       if (Math.abs(off) > (tall ? 1.35 : 2.6)) { rig.wires.forEach(w => w.visible = false); continue; }
-      rig.g.visible = true; rig.plate.visible = true; rig.wires.forEach(w => w.visible = true);
+      rig.g.visible = true; rig.plate.visible = true; rig.wires.forEach(w => w.visible = rig.last.length > 0);
       const away = Math.max(0, Math.abs(off) - 1);
       const y = tall ? -off * gap + .55 + Math.sin(t * 1.1 + i) * .06 : .55 + Math.sin(t * 1.1 + i) * .1 + away * 1.6, x = tall ? .15 : x0;
       rig.g.position.set(x, y, -away * 1.5);
@@ -142,12 +142,15 @@ export function OCHUBS(canvas, opts) {
       const from = rig.top.getWorldPosition(new Vector3());
       const to = tall ? new Vector3(Math.tan(MathUtils.degToRad(15)) * camera.position.z * camera.aspect + 3, y + 1.05, -2.5) : new Vector3(x0 * .85 + .4, viewTop(), -1.5);
       const mid = tall ? new Vector3((from.x + to.x) / 2, from.y + .22 + Math.sin(t * .6 + i) * .05, -1.6) : new Vector3((from.x + to.x) / 2 + Math.sin(t * .6 + i) * .25, (from.y + to.y) / 2 + .6, -1);
-      const path = new CatmullRomCurve3([from, from.clone().add(new Vector3(.05, tall ? .22 : .6, -.3)), mid, to], false, 'catmullrom', .4);
       if (COARSE && (frames.n + i) % 2) continue;
+      // rebuilt only when one of its three anchor points has moved more than about half a pixel
+      if (!moved(rig.last, [from, mid, to])) continue;
+      rig.last = [from, mid, to];
+      const path = new CatmullRomCurve3([from, from.clone().add(new Vector3(.05, tall ? .22 : .6, -.3)), mid, to], false, 'catmullrom', .4);
       const n = COARSE ? 28 : 48, fr = path.computeFrenetFrames(n, false), pts = path.getSpacedPoints(n);
-      CABLES.forEach(([, radius, along, across], k) => {
+      CABLES.forEach(([, , along, across], k) => {
         const line = pts.map((p, j) => p.clone().addScaledVector(fr.normals[j], along).addScaledVector(fr.binormals[j], across));
-        rig.wires[k].geometry.dispose(); rig.wires[k].geometry = new TubeGeometry(new CatmullRomCurve3(line), COARSE ? 36 : 64, radius, COARSE ? 6 : 8, false);
+        writeTube(rig.wires[k].geometry, new CatmullRomCurve3(line)); rig.wires[k].visible = true;
       });
     }
     rigs.forEach(r => { r.g.visible || r.wires.forEach(w => w.visible = false); });

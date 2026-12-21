@@ -49,5 +49,21 @@ for (const [f, fn] of [['gpu.js', 'OCGPU'], ['reel3d.js', 'OCREEL'], ['hubs3d.js
   catch (e) { fail(`js/scene/${f} does not load: ${e.message}`); }
 }
 
+// 6. a cable rewritten in place has the same vertices and normals as a new TubeGeometry along the same curve
+try {
+  const { CatmullRomCurve3, TubeGeometry, Vector3 } = await import('three');
+  const { tubeGeometry, writeTube } = await import(root + 'js/scene/shared.js');
+  const curve = k => new CatmullRomCurve3([new Vector3(0, 0, 0), new Vector3(1, 2 + k, -1), new Vector3(3, 1, -2), new Vector3(4, 3, 1 - k)]);
+  const g = tubeGeometry(40, .03, 8);
+  for (const k of [0, .5]) {   // twice: the second write must replace the first everywhere
+    writeTube(g, curve(k));
+    const want = new TubeGeometry(curve(k), 40, .03, 8, false);
+    for (const a of ['position', 'normal']) {
+      const x = g.attributes[a].array, y = want.attributes[a].array;
+      if (x.length !== y.length || x.some((v, i) => Math.abs(v - y[i]) > 1e-6)) fail(`writeTube's ${a}s differ from TubeGeometry's`);
+    }
+  }
+} catch (e) { fail(`the tube check did not run: ${e.message}`); }
+
 console.log(bad ? `${bad} problem(s)` : `ok: ${mods.length} modules, every referenced file present`);
 process.exit(bad ? 1 : 0);

@@ -1,13 +1,13 @@
 // The hero GPU: a graphics card that floats, follows the pointer, tips as you scroll, and runs a cable bundle
 // from its power socket off towards the words.
 import {
-  ACESFilmicToneMapping, AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, Clock,
+  ACESFilmicToneMapping, AmbientLight, BoxGeometry, CanvasTexture, CatmullRomCurve3, Clock,
   CylinderGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, PerspectiveCamera, PMREMGenerator, SRGBColorSpace, Scene, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
+  Object3D, PerspectiveCamera, PMREMGenerator, SRGBColorSpace, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CARD, COARSE, bladeGeometry, bladeMaterial, bodyMaterial, cableMaterial, chromeMaterial, darkMaterial, frames, metalMaterial, pixelRatio } from './shared.js';
+import { CARD, COARSE, bladeGeometry, bladeMaterial, bodyMaterial, cableMaterial, chromeMaterial, darkMaterial, frames, metalMaterial, moved, pixelRatio, tubeGeometry, writeTube } from './shared.js';
 
 // each cable in the bundle: color, radius, and its offset from the bundle's centre line (along the normal, the binormal)
 const CABLES = [[0x17171d, .032, 0, 0], [0x2e2e32, .028, .062, .01], [0x23232b, .032, -.062, 0], [0x6e6e74, .024, .03, .055], [0x1a1a22, .03, -.032, .054], [0x3e3e43, .024, 0, -.056]];
@@ -80,8 +80,9 @@ export function OCGPU(canvas) {
   const socket = new Mesh(new RoundedBoxGeometry(.34, .16, .22, 3, .03), dark); socket.position.set(W / 2 - .55, H / 2 + .13, -.05); card.add(socket);
   const plug = new Object3D(); plug.position.set(W / 2 - .55, H / 2 + .15, -.05); card.add(plug);
 
-  const cables = CABLES.map(([color]) => { const c = new Mesh(new BufferGeometry(), cableMaterial(color)); scene.add(c); return c; });
-  let path = null;
+  // touch screens draw the cable smaller, with fewer segments
+  const cables = CABLES.map(([color, radius]) => { const c = new Mesh(tubeGeometry(COARSE ? 100 : 140, radius, COARSE ? 8 : 10), cableMaterial(color)); c.frustumCulled = false; c.visible = false; scene.add(c); return c; });
+  let path = null, last = [];
   const tmp = new Vector3();
   // a point on the screen (0 to 1 across and down) as a point in the scene at depth z
   function screenToWorld(sx, sy, z = 0) {
@@ -89,9 +90,12 @@ export function OCGPU(canvas) {
     const dir = tmp.sub(camera.position).normalize(), d = (z - camera.position.z) / dir.z;
     return camera.position.clone().add(dir.multiplyScalar(d));
   }
+  // rebuilt only when the plug has moved or turned (start and up) by more than about half a pixel, or the window changed
   function buildCable() {
     const start = plug.getWorldPosition(new Vector3());
     const up = plug.localToWorld(new Vector3(0, .2, 0));
+    if (!moved(last, [start, up])) return;
+    last = [start, up];
     const end = screenToWorld(1.12, .86, 0);
     const rise = start.clone().add(vw < 760 && vh >= 500 ? new Vector3(.1, .9, -.4) : vh < 500 ? new Vector3(.5, .2, -.4) : new Vector3(.35, .45, -.4));
     const back = new Vector3(start.x + 1.6, start.y + .2, -1.2);
@@ -103,7 +107,7 @@ export function OCGPU(canvas) {
     const n = 90, fr = path.computeFrenetFrames(n, false), pts = path.getSpacedPoints(n);
     CABLES.forEach(([, radius, along, across], k) => {
       const line = pts.map((p, i) => { const wob = Math.sin(i / n * 9 + k * 1.7) * .008; return p.clone().addScaledVector(fr.normals[i], along + wob).addScaledVector(fr.binormals[i], across + wob); });
-      cables[k].geometry.dispose(); cables[k].geometry = new TubeGeometry(new CatmullRomCurve3(line), 140, radius, 10, false);
+      writeTube(cables[k].geometry, new CatmullRomCurve3(line)); cables[k].visible = true;
     });
   }
 
@@ -117,6 +121,7 @@ export function OCGPU(canvas) {
     card.position.set(phone ? .25 : tall ? .35 : .35 + 1.55 * wide, baseY, 0);
     card.scale.setScalar(phone ? .56 : tall ? .85 : Math.min(vw < 1200 ? .95 : 1.18, .85 + .33 * wide));
     const s = 1.2 / card.scale.x; socket.scale.set(s, 1, s * 1.1);
+    last = [];   // the cable's far end and shape depend on the window
   }
   resize(); addEventListener('resize', resize);
 
@@ -135,7 +140,7 @@ export function OCGPU(canvas) {
     card.position.y = baseY + Math.sin(t * 1.2) * .08 + s * .6;
     rotors.forEach((r, i) => r.rotation.z = -t * (7 + i * .6));
     card.updateMatrixWorld(true);
-    if (!COARSE || frames.n % 2 === 0 || !path) buildCable();
+    buildCable();
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   }
