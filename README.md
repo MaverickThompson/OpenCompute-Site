@@ -1,30 +1,72 @@
 # OpenCompute Lab website
 
-The public landing page for OpenCompute Lab, a student project that lets a small AI club share its own GPU. It only describes the project: the platform itself is invite-only, runs on club hardware and is not reachable from here.
+The public landing page for OpenCompute Lab: the computers already on campus, turned into one lab. It only describes the project and links to the lab at https://lab.opencomputelab.me; nothing here talks to the lab.
 
-Live at https://maverickthompson.github.io/OpenCompute-Site/
+Live at https://opencomputelab.me (GitHub Pages, `main` branch, root folder).
 
-## What's here
+No build step at serve time, no tracking, no cookies, no forms, and no outside requests: every file the page loads is in this repository.
 
-- `index.html`: the page
-- `styles.css`: the look ("Blue Hour" colors, glass panels, blueprint background)
-- `main.js`: the scroll animations and the 3D GPU card (off for anyone who reduces motion)
-- `fonts/`: Inter, Inter Tight and JetBrains Mono, bundled so the page contacts no outside service (SIL Open Font License)
-- `favicon.svg`: the chip logo
-- `campus-map.js`: the "Every GPU on campus, on one map" section, a 3D model of the St. Paul campus with example GPUs. It loads only when the section scrolls into view on a wide screen; phones see `campus-map.webp` and load it with "Drag to explore". The scene is the lab's own GPUs page code (`frontend/src/map/campusScene.ts`) converted to plain JavaScript. The GPUs are examples, never real lab data.
-- `campus-data.js`: the campus map data (building outlines and heights, roads, land use and water), from OpenStreetMap as published by Overture Maps (release 2026-11-18.0). Map data © OpenStreetMap contributors, Overture Maps Foundation (ODbL); the section shows this credit.
-- `vendor/three-0.160.0.min.js`: three.js 0.160.0 (MIT license, kept at the top of the file) with OrbitControls and mergeGeometries, bundled once into one file with esbuild so nothing loads from a CDN. SHA-256 `e6ecb56a505f770aa2a717b1ef4551c10dd8670e9e0c8a1ffe1f7a91f75c80f4`.
+## What's where
 
-No build step, no tracking, no cookies and no forms.
+- `index.html`: the page. It loads three stylesheets and one module script (`js/main.js`); an import map points `three`, `three/addons/` and `lenis` at the files in `vendor/`.
+- `css/tokens.css`: the colors and sizes (`--bg`, `--ink`, `--accent`, `--mute`, `--line`, `--fill`, `--dim`, `--gut`, `--r`, `--R`, `--disp`, `--out`).
+- `css/fonts.css`: the two font families. `OC` is Inter (400, 500), `OCD` is Archivo SemiBold (600).
+- `css/site.css`: everything else, section by section, including the phone, short-landscape and reduced-motion rules.
+- `js/main.js`: starts each part in order, runs the frame loop, and loads the 3D scenes after first paint (the reel card and the hub GPUs only when their sections are about two screens away).
+- `js/lenis.js`: smooth wheel scrolling (Lenis), with wheel steps capped at 200 px and passed through `window.__cap`.
+- `js/base.js`: small helpers, the touch and reduced-motion flags, and the state the parts share.
+- `js/text.js`: the per-word headline and small-text animations, the loader, and reveals.
+- `js/menu.js`: the menu, page links that jump, Escape.
+- `js/tiles.js`: the four tool tiles that open from the middle (9:16 phone clips under 760 px).
+- `js/cables.js`: the two cable bundles (`#rib1` into the intro, `#rib2` falling into the hubs window).
+- `js/reel.js`: the run card that opens from the small picture into the big run, its hold and the 1.3 s cap.
+- `js/hubs.js`: the hub fall-in (hole, world, flash, halo), the list of 25 hubs with the pin and pictures.
+- `js/scroll.js`: the scroll cap, auto-complete, the hub pull and snap, and the loop back to the top. On touch screens (`pointer: coarse`) none of it runs: native scrolling.
+- `js/scene/gpu.js`, `js/scene/reel3d.js`, `js/scene/hubs3d.js`: the three WebGL scenes (hero GPU and its cable, the reel shader card, the hub GPUs with name plates and wires); `js/scene/shared.js` holds what they share.
+- `media/`: the recordings and posters (`media/phone/` for phones, `media/hubs/<slug>.jpg` for each hub).
+- `fonts/`, `vendor/`: copied and bundled from npm by `npm run vendor` (below). Committed, so Pages needs no build.
+- `scripts/vendor.mjs`, `scripts/check.mjs`: the vendoring script and a check that needs no browser.
+- `archive/2026-12-21-old-homepage/`: the previous homepage, kept for reference.
+- `CNAME`, `.nojekyll`, `favicon.svg`: for GitHub Pages and the tab icon.
+
+## Run it on your own computer
+
+The page uses ES modules, so open it through a local web server, not as a file:
+
+```
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open http://127.0.0.1:8000.
+
+## Update the vendored files
+
+The versions are pinned exactly in `package.json` and `package-lock.json`.
+
+```
+npm ci
+npm run vendor   # rewrites vendor/ and fonts/, and prints each file's SHA-256
+npm run check    # every referenced file exists, every module parses and loads
+```
+
+Commit the changed files in `vendor/` and `fonts/` and update the table below.
+
+| File | From | SHA-256 |
+|---|---|---|
+| `vendor/three.module.min.js` | three 0.170.0 (`build/three.module.min.js`, copied as is) | `08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7` |
+| `vendor/three-addons/environments/RoomEnvironment.js` | three 0.170.0 addon, minified with esbuild 0.28.2 | `6caf3774368900919570baa377bfe2797a5915bb43951e8c2612055d7695ef37` |
+| `vendor/three-addons/geometries/RoundedBoxGeometry.js` | three 0.170.0 addon, minified with esbuild 0.28.2 | `cd66f7a9ae5ac75bb5fb3c9943bac373189f604db106b0c8fc17b08e0a379b7d` |
+| `vendor/lenis.min.js` | lenis 1.1.20 (`dist/lenis.mjs`), minified with esbuild 0.28.2 | `ddf713430ba2d02331d49d97054f0dfc65c484cc31cb4897556981a43448ce51` |
+| `fonts/inter-latin-400-normal.woff2` | @fontsource/inter 5.3.2 | `8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc` |
+| `fonts/inter-latin-500-normal.woff2` | @fontsource/inter 5.3.2 | `f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f` |
+| `fonts/archivo-latin-600-normal.woff2` | @fontsource/archivo 5.3.0 | `d9e8c29fdd348edde2a4f9aae438e569dd165bbbdebda78495824a2d9aaa67e8` |
 
 ## Publish
 
 GitHub Pages serves the `main` branch from the root folder (Settings > Pages > Deploy from a branch).
 
-## Preview on your own computer
+## Credits
 
-Open `index.html` in a browser. The campus map needs a local web server to start (browsers don't run its modules from a file), so opened as a file it shows the still picture. To see it move, run this in the folder, then open http://127.0.0.1:8000:
-
-```
-python -m http.server 8000 --bind 127.0.0.1
-```
+- [three.js](https://threejs.org) (MIT License), the 3D scenes.
+- [Lenis](https://github.com/darkroomengineering/lenis) (MIT License), smooth scrolling.
+- [Inter](https://rsms.me/inter/) and [Archivo](https://github.com/Omnibus-Type/Archivo) (SIL Open Font License 1.1; licenses in `fonts/`), through Fontsource.
