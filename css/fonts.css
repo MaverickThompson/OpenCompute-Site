@@ -1,0 +1,4 @@
+/* OC is Inter, OCD is Archivo SemiBold (both SIL Open Font License, licenses in fonts/). Bundled: no font service is contacted. */
+@font-face{font-family:"OC";src:url(../fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"OC";src:url(../fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"OCD";src:url(../fonts/archivo-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}

@@ -1,0 +1,103 @@
+// The hubs: the window you fall into, the 3D hub GPUs three a page, and the list of all 25 with a picture of each.
+import { $, TOUCH, clamp } from './base.js';
+
+// slug (its address on the lab and its picture), name, color, tools
+export const HUBS = [
+  ['robotics', 'Robotics', '#d9481c', 'Simulate a robot · Train a robot · Check a circuit board'],
+  ['cs', 'Computer Science', '#1f7a6a', 'Train a neural network · Search your documents · Shrink a model'],
+  ['rocket', 'Aerospace', '#b3471d', 'Design a nozzle · Fly a model rocket · Simulate a part'],
+  ['physics', 'Physics', '#b8862b', 'Fly a model rocket · Simulate a part · GPU speed test'],
+  ['chemistry', 'Chemistry', '#7a5a2c', 'Analyze a dataset · Make a file · Train on your table'],
+  ['ece', 'Electrical & Computer', '#c99a2e', 'Check a circuit board · Simulate a part'],
+  ['civil', 'Civil Engineering', '#8a7a68', 'Simulate a part · Export for 3D printing'],
+  ['math', 'Math & Data Science', '#5a4a2a', 'Train a neural network · Analyze a dataset'],
+  ['environment', 'Environmental Science', '#4a5a2b', 'Analyze a dataset · Forecast a trend'],
+  ['nursing', 'Nursing', '#0f4a44', 'Flashcards from notes · Practice quiz · Transcribe a lecture'],
+  ['biology', 'Biology & Biochemistry', '#16564a', 'Analyze a dataset · Flashcards · Summarize a reading'],
+  ['psychology', 'Neuroscience & Psychology', '#a8452f', 'Analyze a survey · Flashcards from notes'],
+  ['exercise', 'Exercise Science', '#c8642a', 'Analyze a dataset · Practice quiz'],
+  ['public-health', 'Public Health', '#1f5f5a', 'Analyze a survey · Forecast a trend'],
+  ['business', 'Business Administration', '#c27a45', 'Forecast sales · Value a company · Try a price change'],
+  ['finance', 'Financial Management', '#a8693d', 'Measure portfolio risk · Value a company · Test a strategy'],
+  ['econ', 'Economics', '#3f7a4a', 'Forecast sales · Analyze a survey'],
+  ['film', 'Film & Digital Media', '#7a2418', 'Render a Blender scene · Subtitles from video · Rough cut'],
+  ['art', 'Art & Design', '#8a7a5a', 'Colors from a photo · Repeating pattern · Clean sketch lines'],
+  ['music', 'Music', '#a03a4a', 'Find the tempo and key · Master a track · Split into stems'],
+  ['journalism', 'Communication & Journalism', '#7a2418', 'Transcribe a lecture · Subtitles · Summarize a reading'],
+  ['humanities', 'English, History & Philosophy', '#6a5a3a', 'Summarize a reading · Check citations · Translate a reading'],
+  ['social-science', 'Political Science & Sociology', '#a8382c', 'Analyze a survey · Sort reviews'],
+  ['education', 'Education', '#2f6b3a', 'Practice quiz · Flashcards from notes'],
+  ['everyone', 'All majors', '#FF5A1F', 'Every tool in the lab, in one place'],
+];
+// the big word on each 3D hub's name plate (the plate writes it in sentence case)
+const WORD = { 'robotics': 'ROBOTICS', 'cs': 'COMPUTE', 'rocket': 'AEROSPACE', 'physics': 'PHYSICS', 'chemistry': 'CHEM', 'ece': 'CIRCUITS', 'civil': 'CIVIL', 'math': 'MATH', 'environment': 'EARTH', 'nursing': 'NURSING', 'biology': 'BIOLOGY', 'psychology': 'PSYCH', 'exercise': 'EXERCISE', 'public-health': 'PUBLIC', 'business': 'CAPITAL', 'finance': 'FINANCE', 'econ': 'ECON', 'film': 'FILM', 'art': 'ART', 'music': 'MUSIC', 'journalism': 'PRESS', 'humanities': 'TEXTS', 'social-science': 'SOCIETY', 'education': 'TEACH', 'everyone': 'STUDY' };
+export const HPAGES = (HUBS.length - 3) / 3;
+
+let pin, plist, imA, imB, hubOn = -1, front;
+let HUB3 = null, lastHe = 0;
+
+function pickHub(i) {
+  if (i === hubOn) return; hubOn = i; const h = HUBS[i];
+  plist.querySelectorAll('li').forEach((li, k) => { li.classList.toggle('on', k === i); li.firstChild.setAttribute('aria-pressed', k === i); });
+  $('#pname').textContent = h[1]; $('#ptools').textContent = h[3].replace(/ · /g, ', ').replace(/, ([A-Z])/g, (m, c) => ', ' + c.toLowerCase());
+  $('#popen').href = 'https://lab.opencomputelab.me/hubs/' + h[0];
+  const back = front === imA ? imB : imA; back.classList.add('off');
+  back.onload = () => { back.alt = h[1] + ' hub page'; front.alt = ''; back.classList.remove('off'); front.classList.add('off'); front = back; };
+  back.src = `media/hubs/${h[0]}.jpg`;
+}
+
+export function initHubs() {
+  pin = $('#pin'); plist = $('#plist'); imA = $('#pimgA'); imB = $('#pimgB'); front = imA;
+  plist.innerHTML = HUBS.map((h, i) => `<li data-i="${i}"><button type="button">${h[1]}</button></li>`).join('');
+  plist.addEventListener('mouseover', e => { const li = e.target.closest('li'); if (li) pickHub(+li.dataset.i); });
+  plist.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pickHub(+li.dataset.i); });
+  imA.classList.add('off'); pickHub(0);
+  $('#pback').addEventListener('click', () => pin.classList.remove('open'));
+  $('#pall').addEventListener('click', () => { pin.classList.add('open'); $('#pback').focus({ preventScroll: true }); });
+}
+
+/* the 3D hub GPUs start when the hubs come near (main.js loads three.js for them) */
+export function startHubs3D(OCHUBS) {
+  try { HUB3 = OCHUBS($('#hub3d'), { hubs: HUBS.map(h => ({ word: WORD[h[0]] || h[1], name: h[1], color: h[2] })), onPick: i => { pickHub(i); pin.classList.add('open'); } }); } catch (e) { $('#hub3d').style.display = 'none'; }
+}
+
+/* each frame: the hub window. You fall into it (hole grows, tilts, slides to centre; the world inside grows with it) */
+// module scripts run after the page is parsed, so these are all there
+const hubsSec = $('#hubs'), hole = $('#hole'), world = $('#world'), ptl = $('#ptitle'), pnote = document.querySelector('.pnote'), rib2 = $('#rib2'), hcount = $('#hcount');
+export function hubFrame(vh, sy) {
+  const htop = hubsSec.getBoundingClientRect().top;
+  const hubP = clamp(-htop / (vh * 1.4)); const he = hubP; const pr0 = hubsSec.getBoundingClientRect();
+  { const W = innerWidth, mob = W < 760;
+    const w0 = mob ? W * .78 : W * .38, h0 = mob ? vh * .34 : vh * .46, cx0 = mob ? W * .5 : W * .71, cy0 = mob ? vh * .64 : vh * .56;
+    const cub = he * he * he, sh = 1 + (Math.hypot(W, vh) / Math.min(w0, h0) * 1.05 - 1) * cub, rot = .4 * cub;
+    const cx = cx0 + (W / 2 - cx0) * (1 - Math.pow(1 - he, 2)), cy = cy0 + (vh / 2 - cy0) * (1 - Math.pow(1 - he, 2));
+    const off = he > .985;
+    hole.classList.toggle('off', off);
+    if (!off) {
+      hole.style.width = w0 + 'px'; hole.style.height = h0 + 'px';
+      hole.style.transform = `translate(${cx - w0 / 2}px,${cy - h0 / 2}px) rotate(${rot}rad) scale(${sh})`;
+      hole.style.borderRadius = (20 / sh) + 'px';
+      const ws = Math.min(1, Math.max((h0 * Math.cos(rot) + w0 * Math.sin(rot)) * sh / vh, (w0 * Math.cos(rot) + h0 * Math.sin(rot)) * sh / W));                       // the world grows exactly with the hole
+      const sp = Math.abs(he - lastHe) * 60; lastHe = he;
+      world.style.transform = `scale(${ws / sh}) rotate(${-rot}rad)`;
+      world.style.filter = sp > .02 ? `blur(${Math.min(6, sp * 40).toFixed(1)}px)` : 'none';
+      hole.style.setProperty('--hs', `rgba(10,10,10,${.35 * (1 - he)})`);
+      // the words and the cable fly off with the hole
+      const fly = `translate(${cx - cx0}px,${cy - cy0}px) rotate(${rot}rad) scale(${sh})`;
+      ptl.style.transformOrigin = pnote.style.transformOrigin = `${cx0}px ${cy0}px`;
+      ptl.style.transform = pnote.style.transform = fly;
+      rib2.style.transformOrigin = `${cx0}px ${cy0}px`; rib2.style.transform = `translateY(${Math.max(0, -htop)}px) ` + fly;
+    }
+    { const vh_ = vh, B0 = hubsSec.getBoundingClientRect().top + sy + vh_ * 1.4;   // after the fall: three hubs a page
+      const f = clamp((sy - B0) / (vh_ * (TOUCH ? .3 : .6)), 0, HPAGES);
+      if (HUB3) { HUB3.set(f); HUB3.live(he > .35 && pr0.bottom > 0); }
+      const n = Math.min(HUBS.length - 3, Math.round(f * 3)); hcount.textContent = `${n + 1}–${Math.min(HUBS.length, n + 3)} of ${HUBS.length}`;
+      hcount.style.opacity = clamp((he - .9) * 10); }
+    $('#halo').style.opacity = he * (.15 + .25 * clamp((he - .5) / .3)) * (he > .9 ? clamp(1 - (he - .9) * 10) : 1);
+    $('#flash').style.opacity = clamp((he - .7) / .15) * clamp((1 - he) / .15) * .9;
+    $('#phint').style.opacity = he > .98 ? 1 : 0; $('#phint').style.visibility = he > .98 ? 'visible' : 'hidden';
+    if (he < .5) pin.classList.remove('open'); }
+  ptl.style.opacity = pnote.style.opacity = 1 - clamp(he * 3);
+  const pr = hubsSec.getBoundingClientRect(); document.body.classList.toggle('dk', he > .9 && pr.bottom > vh * .5);
+  rib2.style.opacity = 1 - clamp((he - .1) * 4);
+}
