@@ -12,7 +12,7 @@ const need = (f, why) => existsSync(root + f) || fail(`${f} is missing (${why})`
 
 // 1. what index.html and the CSS point at
 const html = readFileSync(root + 'index.html', 'utf8');
-for (const [, f] of html.matchAll(/(?:src|href)="(?!https?:|#)([^"]+)"/g)) need(f, 'index.html');
+for (const [, f] of html.matchAll(/(?:src|href|data-src)="(?!https?:|#)([^"]+)"/g)) need(f, 'index.html');
 const map = JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
 for (const f of Object.values(map)) need(f.replace('./', ''), 'import map');
 for (const css of ['css/fonts.css', 'css/site.css', 'css/tokens.css'])

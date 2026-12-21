@@ -6,7 +6,7 @@ let held = reduce;   // the Pause button under the big run
 const showHeld = () => { rlab.textContent = held ? 'Play' : 'Pause'; held ? vB.pause() : vB.play().catch(() => {}); };
 
 function fitReel() {
-  const ar = vB.videoWidth && vB.videoHeight ? vB.videoWidth / vB.videoHeight : 16 / 10;
+  const ar = vB.videoWidth && vB.videoHeight ? vB.videoWidth / vB.videoHeight : 16 / 9;   // studio.mp4 is 1920 x 1080; its size is known only once it loads
   const mob = innerWidth < 760, aw = innerWidth * (mob ? .94 : .94), ah = innerHeight * (mob ? .7 : .8);
   let w = aw, h = w / ar; if (h > ah) { h = ah; w = h * ar; }
   Object.assign(reelBox.style, { left: (innerWidth - w) / 2 + 'px', right: 'auto', width: w + 'px', top: (innerHeight - h) / 2 + 'px', bottom: 'auto', height: h + 'px' });
@@ -18,9 +18,16 @@ export function initReel() {
   showHeld();
 }
 
+/* the clips are fetched only once someone scrolls towards the intro (main.js), and always before the shader card reads them */
+export function loadReel() {
+  document.querySelectorAll('.vsrc').forEach(v => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } });
+}
+
 /* the shader card starts when the reel comes near (main.js loads three.js for it) */
 let R3 = null;
+export const reelReady = () => !!R3;
 export function startReel3D(OCREEL) {
+  loadReel();
   try { R3 = OCREEL($('#reel3d'), { clips: [...document.querySelectorAll('.vclip')], big: vB }); } catch (e) { $('#reel3d').style.display = 'none'; }
 }
 

@@ -16,14 +16,19 @@ export function initTiles() {
     const a = document.createElement('article');
     a.className = 'tile';
     const src = PHONE_CLIPS ? `media/phone/${m}` : `media/${m}`;   // phones get the 9:16 phone recordings only
-    a.innerHTML = `<div class="img"${PHONE_CLIPS ? ' style="aspect-ratio:9/16"' : ''}><video src="${src}.mp4" poster="${src}.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video></div><h3>${name}</h3><p>${line}</p>`;
+    a.innerHTML = `<div class="img"${PHONE_CLIPS ? ' style="aspect-ratio:9/16"' : ''}><video data-src="${src}.mp4" data-poster="${src}.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div><h3>${name}</h3><p>${line}</p>`;
     grid.appendChild(a);
     io.observe(a);
   });
   tiles = [...grid.children].map(a => ({ a, img: a.querySelector('.img'), v: a.querySelector('video') }));
-  tiles.forEach(({ img, v }) => { const fit = () => { if (v.videoWidth) img.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight; }; v.addEventListener('loadedmetadata', fit); fit(); });
-  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; e.isIntersecting && !reduce ? v.play().catch(() => {}) : v.pause(); }), { threshold: .25 });
-  document.querySelectorAll('.tile video').forEach(v => vio.observe(v));
+  // until a clip loads, the box keeps the CSS shape, which is the clips' own (16:10, 9:16 on phones)
+  tiles.forEach(({ img, v }) => v.addEventListener('loadedmetadata', () => { if (v.videoWidth) img.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight; }));
+  // a clip and its poster are fetched when the tile is about a screen away (the poster shows until the clip plays),
+  // and the clip plays while a quarter of it shows
+  const load = v => { if (!v.src) { v.poster = v.dataset.poster; v.preload = 'auto'; v.src = v.dataset.src; } };
+  const lio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lio.unobserve(e.target); load(e.target); } }), { rootMargin: '100% 0px' });
+  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; e.isIntersecting && !reduce ? (load(v), v.play().catch(() => {})) : v.pause(); }), { threshold: .25 });
+  document.querySelectorAll('.tile video').forEach(v => { lio.observe(v); vio.observe(v); });
 }
 
 /* tiles grow out of their middle as you scroll (scrubbed, not timed) */

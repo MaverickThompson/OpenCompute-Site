@@ -1,7 +1,7 @@
 // How scrolling behaves on a mouse or trackpad: the hold at the run card, its auto-complete, the hub pull and
 // snap, and the loop back to the top. Phones and tablets (TOUCH) keep native scrolling: none of this runs there.
 import { $, L, TOUCH, clamp, st } from './base.js';
-import { zone } from './reel.js';
+import { reelReady, zone } from './reel.js';
 import { HPAGES } from './hubs.js';
 
 const hubsSec = $('#hubs');
@@ -29,15 +29,16 @@ export function initScroll() {
     if (!L || TOUCH) return dy; const a = L.animatedScroll, vh = innerHeight;
     let lead = vh * .5, tgt = L.targetScroll + dy;   // the page never runs more than half a screen ahead of what you see
     // the reel is a moment: once you reach it, the page waits at its edge until the card has played (then a 0.4 s rest)
+    // (only once the card exists: while three.js is still loading, or if it failed, nothing plays, so nothing holds)
     const [S, E] = zone(), now = performance.now();
-    if (dy > 0 && a > S - vh * .3 && a < E + 2 && (st.rp < .995 || now - st.rDone < 400)) tgt = Math.min(tgt, E);
-    if (dy < 0 && a < E + vh * .3 && a > S - 2 && (st.rp > .005 || now - st.rDone < 400)) tgt = Math.max(tgt, S);
+    if (reelReady() && dy > 0 && a > S - vh * .3 && a < E + 2 && (st.rp < .995 || now - st.rDone < 400)) tgt = Math.min(tgt, E);
+    if (reelReady() && dy < 0 && a < E + vh * .3 && a > S - 2 && (st.rp > .005 || now - st.rDone < 400)) tgt = Math.max(tgt, S);
     return clamp(tgt, a - lead, a + lead) - L.targetScroll;
   };
   ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { st.lastIn = performance.now(); st.autoing = false; if (st.pulling) { pullRamp = 0; pullY = L.targetScroll; } }, { passive: true }));
   if (L) L.on('scroll', ({ direction }) => { if (direction) st.lastDir = direction; });
   setInterval(() => {
-    if (!L || TOUCH || st.looping || st.autoing || performance.now() - st.lastIn < 160) return;
+    if (!L || TOUCH || !reelReady() || st.looping || st.autoing || performance.now() - st.lastIn < 160) return;
     const [S, E] = zone(), y = L.targetScroll;
     const z = (y > S + 2 && y < E - 2) ? [S, E] : null;
     if (!z) return;

@@ -12,7 +12,7 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `css/tokens.css`: the colors and sizes (`--bg`, `--ink`, `--accent`, `--mute`, `--line`, `--fill`, `--dim`, `--gut`, `--r`, `--R`, `--disp`, `--out`).
 - `css/fonts.css`: the two font families. `OC` is Inter (400, 500), `OCD` is Archivo SemiBold (600).
 - `css/site.css`: everything else, section by section, including the phone, short-landscape and reduced-motion rules.
-- `js/main.js`: starts each part in order, runs the frame loop, and loads the 3D scenes after first paint (the reel card and the hub GPUs only when their sections are about two screens away).
+- `js/main.js`: starts each part in order, runs the frame loop, and loads the 3D scenes after first paint (the reel card and the hub GPUs only when their sections are about a screen and a half away; the reel, so close to the top, also waits for the first scroll). No recording or hub picture is fetched at load: the reel's clips come with the first scroll, each tile's clip and poster a screen before the tile, the hub pictures with the hub GPUs.
 - `js/lenis.js`: smooth wheel scrolling (Lenis), with wheel steps capped at 200 px and passed through `window.__cap`.
 - `js/base.js`: small helpers, the touch and reduced-motion flags, and the state the parts share.
 - `js/text.js`: the per-word headline and small-text animations, the loader, and reveals.

@@ -100,12 +100,13 @@
 <section class="loop" id="loop"><div><p>Keep scrolling to go back to the top</p><div class="lbar"><i id="lbar"></i></div></div></section>
 
 <canvas id="reel3d" aria-hidden="true"></canvas>
-<video class="vsrc vclip" src="media/simulate.mp4" muted loop playsinline autoplay preload="auto"></video>
-<video class="vsrc vclip" src="media/rocket.mp4" muted loop playsinline autoplay preload="auto"></video>
-<video class="vsrc vclip" src="media/board.mp4" muted loop playsinline autoplay preload="auto"></video>
-<video class="vsrc vclip" src="media/forecast.mp4" muted loop playsinline autoplay preload="auto"></video>
-<video class="vsrc vclip" src="media/audio.mp4" muted loop playsinline autoplay preload="auto"></video>
-<video class="vsrc" id="vBig" src="media/studio.mp4" muted loop playsinline autoplay preload="auto"></video>
+<!-- the reel's clips load once someone scrolls (js/reel.js loadReel) -->
+<video class="vsrc vclip" data-src="media/simulate.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/rocket.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/board.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/forecast.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/audio.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc" id="vBig" data-src="media/studio.mp4" muted loop playsinline autoplay preload="none"></video>
 
 </body>
 </html>

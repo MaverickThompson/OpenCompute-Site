@@ -4,9 +4,9 @@ import { $, L, TOUCH } from './base.js';
 import { splitWords, runLoader, watchReveals } from './text.js';
 import { initMenu, menuOpen } from './menu.js';
 import { initTiles, tileFrame } from './tiles.js';
-import { initHubs, startHubs3D, hubFrame } from './hubs.js';
+import { initHubs, hubPictures, startHubs3D, hubFrame } from './hubs.js';
 import { initCables, cableFrame } from './cables.js';
-import { initReel, startReel3D, reelFrame } from './reel.js';
+import { initReel, loadReel, startReel3D, reelFrame } from './reel.js';
 import { initScroll, hubPull, loopFrame } from './scroll.js';
 
 L && L.stop();
@@ -49,7 +49,12 @@ const hideCanvas = id => () => { $(id).style.display = 'none'; };
 import('./scene/gpu.js').then(({ OCGPU }) => {
   try { OCGPU($('#gpu3d'), { exitX: .9 }); } catch (e) { hideCanvas('#gpu3d')(); }
 }, hideCanvas('#gpu3d'));
-// the reel card and the hub GPUs start about two screens before their sections, well before anyone sees them
-const whenNear = (el, start) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '250% 0px' }); o.observe(el); };
-whenNear($('#reel'), () => import('./scene/reel3d.js').then(({ OCREEL }) => startReel3D(OCREEL), hideCanvas('#reel3d')));
-whenNear($('#hubs'), () => import('./scene/hubs3d.js').then(({ OCHUBS }) => startHubs3D(OCHUBS), hideCanvas('#hub3d')));
+// the reel's clips and card, and the hub GPUs, start about a screen and a half before their sections. The reel is that
+// close to the top already, so it also waits for the first scroll: a page that is only opened fetches none of it.
+const whenNear = (el, margin, start) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: margin + ' 0px' }); o.observe(el); };
+const afterScroll = fn => scrollY > 0 ? fn() : addEventListener('scroll', fn, { once: true, passive: true });
+afterScroll(() => {
+  whenNear($('#intro'), '50%', loadReel);
+  whenNear($('#reel'), '150%', () => import('./scene/reel3d.js').then(({ OCREEL }) => startReel3D(OCREEL), hideCanvas('#reel3d')));
+});
+whenNear($('#hubs'), '150%', () => { hubPictures(); import('./scene/hubs3d.js').then(({ OCHUBS }) => startHubs3D(OCHUBS), hideCanvas('#hub3d')); });

@@ -34,13 +34,15 @@ const WORD = { 'robotics': 'ROBOTICS', 'cs': 'COMPUTE', 'rocket': 'AEROSPACE', '
 export const HPAGES = (HUBS.length - 3) / 3;
 
 let pin, plist, imA, imB, hubOn = -1, front;
-let HUB3 = null, lastHe = 0;
+let HUB3 = null, lastHe = 0, picsOn = false;
+export function hubPictures() { if (picsOn) return; picsOn = true; const i = hubOn; hubOn = -1; pickHub(i); }
 
 function pickHub(i) {
   if (i === hubOn) return; hubOn = i; const h = HUBS[i];
   plist.querySelectorAll('li').forEach((li, k) => { li.classList.toggle('on', k === i); li.firstChild.setAttribute('aria-pressed', k === i); });
   $('#pname').textContent = h[1]; $('#ptools').textContent = h[3].replace(/ · /g, ', ').replace(/, ([A-Z])/g, (m, c) => ', ' + c.toLowerCase());
   $('#popen').href = 'https://lab.opencomputelab.me/hubs/' + h[0];
+  if (!picsOn) return;   // the pictures wait until the hubs come near (hubPictures)
   const back = front === imA ? imB : imA; back.classList.add('off');
   back.onload = () => { back.alt = h[1] + ' hub page'; front.alt = ''; back.classList.remove('off'); front.classList.add('off'); front = back; };
   back.src = `media/hubs/${h[0]}.jpg`;
