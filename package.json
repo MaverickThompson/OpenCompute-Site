@@ -1,0 +1,19 @@
+{
+  "name": "opencompute-site",
+  "private": true,
+  "description": "The public landing page for OpenCompute Lab. Static files served by GitHub Pages; npm is only used to refresh vendor/ and fonts/.",
+  "type": "module",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "5.3.0",
+    "@fontsource/inter": "5.3.2",
+    "lenis": "1.1.20",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
