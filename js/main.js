@@ -8,6 +8,7 @@ import { initHubs, hubPictures, startHubs3D, hubFrame } from './hubs.js';
 import { initCables, cableFrame } from './cables.js';
 import { initReel, loadReel, startReel3D, reelFrame } from './reel.js';
 import { initScroll, hubPull, loopFrame } from './scroll.js';
+import { initExtras, extrasFrame } from './extras.js';
 
 L && L.stop();
 if (TOUCH) { document.documentElement.classList.add('touch'); document.querySelectorAll('.tw').forEach(e => e.textContent = 'Tap'); }   // phones and tablets: native finger scrolling, no scroll-jacking
@@ -18,6 +19,7 @@ initMenu();
 watchReveals();
 initTiles();
 initHubs();
+initExtras();
 
 /* the rest of the lab */
 const rows = [['studio', 'Studio', 'One workspace for every tool, in Simple or Pro.'], ['file', 'Make a file', 'Ask in plain words and get a file that works.'], ['work', 'My work', 'Your runs, their results and what to do next.'], ['computers', 'Computers', 'The campus machines and what they are running now.'], ['spaces', 'Spaces', 'Show what you made.'], ['vote', 'Vote', 'Pick the tools we build next.'], ['help', 'Help', 'How it works, the rules and who to ask.']];
@@ -38,6 +40,9 @@ function frameBody(now) {
   loopFrame(vh);
   try { tileFrame(vh); } catch (e) {}
   try { reelFrame(t); } catch (e) {}
+  extrasFrame(vh);   // after hubFrame: it may turn the logo white over the dark panel
+  const solid = sy > vh * .8 && !document.body.classList.contains('dk') && !menuOpen();   // after extrasFrame: it sets dk last
+  if (solid !== frameBody.solid) { frameBody.solid = solid; bar.classList.toggle('solid', solid); }
 }
 requestAnimationFrame(frame);
 

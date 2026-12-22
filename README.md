@@ -17,7 +17,8 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `js/base.js`: small helpers, the touch and reduced-motion flags, and the state the parts share.
 - `js/text.js`: the per-word headline and small-text animations, the loader, and reveals.
 - `js/menu.js`: the menu, page links that jump, Escape.
-- `js/tiles.js`: the four tool tiles that open from the middle (9:16 phone clips under 760 px).
+- `js/tiles.js`: the four tool tiles that open from the middle, all one size (16:10, 9:16 phone clips under 760 px), staggered in height on wide screens.
+- `js/extras.js`: the two marquees, the "How a run goes" words that light up as you read, the 25 / 60+ / $0 counters, the footer letters and Saint Paul clock, and the cursor dot (mouse and trackpad only; "Open" over the hub 3D view).
 - `js/cables.js`: the two cable bundles (`#rib1` into the intro, `#rib2` falling into the hubs window).
 - `js/reel.js`: the run card that opens from the small picture into the big run, its hold and the 1.3 s cap.
 - `js/hubs.js`: the hub fall-in (hole, world, flash, halo), the list of 25 hubs with the pin and pictures.

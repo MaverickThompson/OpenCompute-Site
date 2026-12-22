@@ -21,8 +21,7 @@ export function initTiles() {
     io.observe(a);
   });
   tiles = [...grid.children].map(a => ({ a, img: a.querySelector('.img'), v: a.querySelector('video') }));
-  // until a clip loads, the box keeps the CSS shape, which is the clips' own (16:10, 9:16 on phones)
-  tiles.forEach(({ img, v }) => v.addEventListener('loadedmetadata', () => { if (v.videoWidth) img.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight; }));
+  // every box keeps one shape (16:10, 9:16 on phones) whatever its clip's size, so the tiles match; the clip fits inside, never cropped
   // a clip and its poster are fetched when the tile is about a screen away (the poster shows until the clip plays),
   // and the clip plays while a quarter of it shows
   const load = v => { if (!v.src) { v.poster = v.dataset.poster; v.preload = 'auto'; v.src = v.dataset.src; } };

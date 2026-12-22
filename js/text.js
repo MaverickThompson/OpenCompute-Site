@@ -17,11 +17,12 @@ export function splitWords() {
 }
 
 export function runLoader() {
-  const ring = $('#ldRing');
+  const ring = $('#ldRing'), num = $('#ldNum').firstChild;
   const t0 = performance.now(), dur = reduce ? 200 : 1000;
   (function load(now) {
     const p = clamp((now - t0) / dur), e = ease(p);
     ring.style.strokeDashoffset = 340 * (1 - e);
+    num.nodeValue = Math.round(100 * e);   // the counter follows the ring
     if (p < 1) return requestAnimationFrame(load);
     setTimeout(() => {
       const h = $('#heroTitle'); h.classList.remove('pre'); getComputedStyle(h.querySelector('.wd')).transform; h.classList.remove('snap');   // back below the masks at once, still covered
