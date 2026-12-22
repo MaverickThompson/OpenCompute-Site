@@ -61,6 +61,7 @@ body:has(#menu.open) .gpu3d,body:has(#menu.open) #rib1{visibility:hidden}
 /* under the loader the headline rests in place, so it paints at once; text.js hides it again, with no transition, just before the loader lifts */
 #heroTitle.pre .wd,#heroTitle.pre .lw{transform:none}
 #heroTitle.snap .wd,#heroTitle.snap .lw{transition:none}
+.hero-note.pre .sw{transform:none;opacity:1}   /* the note too; .sw has no transition until .go, so dropping .pre hides it at once */
 .sw{display:inline-block;transform:translateY(61px) rotate(15deg);transform-origin:0 100%;opacity:0}
 .go .sw{transform:none;opacity:1;transition:transform .65s cubic-bezier(.19,1,.22,1) var(--d),opacity .4s var(--d)}
 .hero-note{position:absolute;left:var(--gut);top:112px;max-width:25ch;font-size:17px;line-height:1.45;color:var(--mute);z-index:3}

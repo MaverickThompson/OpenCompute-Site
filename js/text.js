@@ -25,7 +25,7 @@ export function runLoader() {
     num.nodeValue = Math.round(100 * e);   // the counter follows the ring
     if (p < 1) return requestAnimationFrame(load);
     setTimeout(() => {
-      const h = $('#heroTitle'); h.classList.remove('pre'); getComputedStyle(h.querySelector('.wd')).transform; h.classList.remove('snap');   // back below the masks at once, still covered
+      const h = $('#heroTitle'); h.classList.remove('pre'); getComputedStyle(h.querySelector('.wd')).transform; h.classList.remove('snap'); $('#hero .hero-note').classList.remove('pre');   // back below the masks at once, still covered
       $('#loader').classList.add('out');
       document.body.classList.remove('locked'); L && L.start();
       setTimeout(() => { $('#hero').classList.add('go'); st.heroReady = true; }, 250);

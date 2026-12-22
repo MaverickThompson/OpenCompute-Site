@@ -51,9 +51,10 @@ initScroll();
 
 /* ---------- 3D, loaded after first paint ---------- */
 const hideCanvas = id => () => { $(id).style.display = 'none'; };
-import('./scene/gpu.js').then(({ OCGPU }) => {
+// after the first frame is on screen: the canvas stays hidden until the loader lifts, so nothing waits on it
+requestAnimationFrame(() => setTimeout(() => import('./scene/gpu.js').then(({ OCGPU }) => {
   try { OCGPU($('#gpu3d'), { exitX: .9 }); } catch (e) { hideCanvas('#gpu3d')(); }
-}, hideCanvas('#gpu3d'));
+}, hideCanvas('#gpu3d'))));
 // the reel's clips and card, and the hub GPUs, start about a screen and a half before their sections. The reel is that
 // close to the top already, so it also waits for the first scroll: a page that is only opened fetches none of it.
 const whenNear = (el, margin, start) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: margin + ' 0px' }); o.observe(el); };
