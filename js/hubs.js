@@ -1,33 +1,36 @@
 // The hubs: the window you fall into, the 3D hub GPUs three a page, and the list of all 25 with a picture of each.
 import { $, TOUCH, clamp } from './base.js';
 
-// slug (its address on the lab and its picture), name, color, tools
+// one color per area of majors, the same as the lab's
+const ENG = '#2F5D7C', HEALTH = '#3F7458', BIZ = '#8A6420', ARTS = '#A63F2B', HUM = '#5E6B2E', ALL = '#B93A08';
+
+// slug (its address on the lab and its picture), name, color (its area's), tools
 export const HUBS = [
-  ['robotics', 'Robotics', '#d9481c', 'Simulate a robot · Train a robot · Check a circuit board'],
-  ['cs', 'Computer Science', '#1f7a6a', 'Train a neural network · Search your documents · Shrink a model'],
-  ['rocket', 'Aerospace', '#b3471d', 'Design a nozzle · Fly a model rocket · Simulate a part'],
-  ['physics', 'Physics', '#b8862b', 'Fly a model rocket · Simulate a part · GPU speed test'],
-  ['chemistry', 'Chemistry', '#7a5a2c', 'Analyze a dataset · Make a file · Train on your table'],
-  ['ece', 'Electrical & Computer', '#c99a2e', 'Check a circuit board · Simulate a part'],
-  ['civil', 'Civil Engineering', '#8a7a68', 'Simulate a part · Export for 3D printing'],
-  ['math', 'Math & Data Science', '#5a4a2a', 'Train a neural network · Analyze a dataset'],
-  ['environment', 'Environmental Science', '#4a5a2b', 'Analyze a dataset · Forecast a trend'],
-  ['nursing', 'Nursing', '#0f4a44', 'Flashcards from notes · Practice quiz · Transcribe a lecture'],
-  ['biology', 'Biology & Biochemistry', '#16564a', 'Analyze a dataset · Flashcards · Summarize a reading'],
-  ['psychology', 'Neuroscience & Psychology', '#a8452f', 'Analyze a survey · Flashcards from notes'],
-  ['exercise', 'Exercise Science', '#c8642a', 'Analyze a dataset · Practice quiz'],
-  ['public-health', 'Public Health', '#1f5f5a', 'Analyze a survey · Forecast a trend'],
-  ['business', 'Business Administration', '#c27a45', 'Forecast sales · Value a company · Try a price change'],
-  ['finance', 'Financial Management', '#a8693d', 'Measure portfolio risk · Value a company · Test a strategy'],
-  ['econ', 'Economics', '#3f7a4a', 'Forecast sales · Analyze a survey'],
-  ['film', 'Film & Digital Media', '#7a2418', 'Render a Blender scene · Subtitles from video · Rough cut'],
-  ['art', 'Art & Design', '#8a7a5a', 'Colors from a photo · Repeating pattern · Clean sketch lines'],
-  ['music', 'Music', '#a03a4a', 'Find the tempo and key · Master a track · Split into stems'],
-  ['journalism', 'Communication & Journalism', '#7a2418', 'Transcribe a lecture · Subtitles · Summarize a reading'],
-  ['humanities', 'English, History & Philosophy', '#6a5a3a', 'Summarize a reading · Check citations · Translate a reading'],
-  ['social-science', 'Political Science & Sociology', '#a8382c', 'Analyze a survey · Sort reviews'],
-  ['education', 'Education', '#2f6b3a', 'Practice quiz · Flashcards from notes'],
-  ['everyone', 'All majors', '#FF5A1F', 'Every tool in the lab, in one place'],
+  ['robotics', 'Robotics', ENG, 'Simulate a robot · Train a robot · Check a circuit board'],
+  ['cs', 'Computer Science', ENG, 'Train a neural network · Search your documents · Shrink a model'],
+  ['rocket', 'Aerospace', ENG, 'Design a nozzle · Fly a model rocket · Simulate a part'],
+  ['physics', 'Physics', ENG, 'Fly a model rocket · Simulate a part · GPU speed test'],
+  ['chemistry', 'Chemistry', ENG, 'Analyze a dataset · Make a file · Train on your table'],
+  ['ece', 'Electrical & Computer', ENG, 'Check a circuit board · Simulate a part'],
+  ['civil', 'Civil Engineering', ENG, 'Simulate a part · Export for 3D printing'],
+  ['math', 'Math & Data Science', ENG, 'Train a neural network · Analyze a dataset'],
+  ['environment', 'Environmental Science', ENG, 'Analyze a dataset · Forecast a trend'],
+  ['nursing', 'Nursing', HEALTH, 'Flashcards from notes · Practice quiz · Transcribe a lecture'],
+  ['biology', 'Biology & Biochemistry', HEALTH, 'Analyze a dataset · Flashcards · Summarize a reading'],
+  ['psychology', 'Neuroscience & Psychology', HEALTH, 'Analyze a survey · Flashcards from notes'],
+  ['exercise', 'Exercise Science', HEALTH, 'Analyze a dataset · Practice quiz'],
+  ['public-health', 'Public Health', HEALTH, 'Analyze a survey · Forecast a trend'],
+  ['business', 'Business Administration', BIZ, 'Forecast sales · Value a company · Try a price change'],
+  ['finance', 'Financial Management', BIZ, 'Measure portfolio risk · Value a company · Test a strategy'],
+  ['econ', 'Economics', BIZ, 'Forecast sales · Analyze a survey'],
+  ['film', 'Film & Digital Media', ARTS, 'Render a Blender scene · Subtitles from video · Rough cut'],
+  ['art', 'Art & Design', ARTS, 'Colors from a photo · Repeating pattern · Clean sketch lines'],
+  ['music', 'Music', ARTS, 'Find the tempo and key · Master a track · Split into stems'],
+  ['journalism', 'Communication & Journalism', ARTS, 'Transcribe a lecture · Subtitles · Summarize a reading'],
+  ['humanities', 'English, History & Philosophy', HUM, 'Summarize a reading · Check citations · Translate a reading'],
+  ['social-science', 'Political Science & Sociology', HUM, 'Analyze a survey · Sort reviews'],
+  ['education', 'Education', HUM, 'Practice quiz · Flashcards from notes'],
+  ['everyone', 'All majors', ALL, 'Every tool in the lab, in one place'],
 ];
 // the big word on each 3D hub's name plate (the plate writes it in sentence case)
 const WORD = { 'robotics': 'ROBOTICS', 'cs': 'COMPUTE', 'rocket': 'AEROSPACE', 'physics': 'PHYSICS', 'chemistry': 'CHEM', 'ece': 'CIRCUITS', 'civil': 'CIVIL', 'math': 'MATH', 'environment': 'EARTH', 'nursing': 'NURSING', 'biology': 'BIOLOGY', 'psychology': 'PSYCH', 'exercise': 'EXERCISE', 'public-health': 'PUBLIC', 'business': 'CAPITAL', 'finance': 'FINANCE', 'econ': 'ECON', 'film': 'FILM', 'art': 'ART', 'music': 'MUSIC', 'journalism': 'PRESS', 'humanities': 'TEXTS', 'social-science': 'SOCIETY', 'education': 'TEACH', 'everyone': 'STUDY' };
