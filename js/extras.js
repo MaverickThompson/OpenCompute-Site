@@ -8,7 +8,7 @@ export function initExtras() {
   /* marquees: majors, then tools */
   const trk = (el, arr) => { const h = arr.map(w => `<span>${w}</span>`).join(''); el.innerHTML = h + h + h; return el; };
   m1 = trk($('#marq1 .trk'), ['Robotics', 'Film', 'Nursing', 'Finance', 'Music', 'Aerospace', 'Biology', 'Computer Science', 'Art', 'Physics', 'Education', 'Economics', 'Chemistry', 'Journalism', 'Civil']);
-  m2 = trk($('#marq2 .trk'), ['Simulate a part', 'Fly a model rocket', 'Master a track', 'Forecast sales', 'Split a song into stems', 'Train a neural network', 'Transcribe a lecture', 'Check a circuit board', 'Value a company', 'Render a Blender scene']);
+  m2 = trk($('#marq2 .trk'), ['Simulate a part', 'Fly a model rocket', 'Master a track', 'Forecast sales', 'Find the tempo and key', 'Train a neural network', 'Transcribe a lecture', 'Check a circuit board', 'Value a company', 'Render a Blender scene']);
 
   /* the words light up as you read; <b> marks the orange ones */
   fill = $('#fill'); how = $('#how'); orb = $('#orb');

@@ -1,6 +1,6 @@
 # OpenCompute Lab website
 
-The public landing page for OpenCompute Lab: the computers already on campus, turned into one lab. It only describes the project and links to the lab at https://lab.opencomputelab.me; nothing here talks to the lab.
+The public landing page for OpenCompute Lab: built to turn the computers already on campus into one lab. It only describes the project and links to the lab at https://lab.opencomputelab.me; nothing here talks to the lab.
 
 Live at https://opencomputelab.me (GitHub Pages, `main` branch, root folder).
 

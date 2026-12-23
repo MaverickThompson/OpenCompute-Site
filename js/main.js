@@ -22,7 +22,7 @@ initHubs();
 initExtras();
 
 /* the rest of the lab */
-const rows = [['studio', 'Studio', 'One workspace for every tool, in Simple or Pro.'], ['file', 'Make a file', 'Ask in plain words and get a file that works.'], ['work', 'My work', 'Your runs, their results and what to do next.'], ['computers', 'Computers', 'The campus machines and what they are running now.'], ['spaces', 'Spaces', 'Show what you made.'], ['vote', 'Vote', 'Pick the tools we build next.'], ['help', 'Help', 'How it works, the rules and who to ask.']];
+const rows = [['studio', 'Studio', 'One workspace for every tool, in Simple or Pro.'], ['file', 'Make a file', 'Ask in plain words and get a file that works.'], ['work', 'My work', 'Your runs, their results and what to do next.'], ['computers', 'Computers', "The lab's machines and what they are running now."], ['spaces', 'Spaces', 'Show what you made.'], ['vote', 'Vote', 'Pick the tools we build next.'], ['help', 'Help', 'How it works, the rules and who to ask.']];
 $('#rows').innerHTML = rows.map(([id, n, d]) => `<div class="row" id="lab-${id}" tabindex="-1"><h3>${n}</h3><p>${d}</p></div>`).join('');
 
 initCables();

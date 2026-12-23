@@ -7,7 +7,7 @@ const ENG = '#2F5D7C', HEALTH = '#3F7458', BIZ = '#8A6420', ARTS = '#A63F2B', HU
 // slug (its address on the lab and its picture), name, color (its area's), tools
 export const HUBS = [
   ['robotics', 'Robotics', ENG, 'Simulate a robot · Train a robot · Check a circuit board'],
-  ['cs', 'Computer Science', ENG, 'Train a neural network · Search your documents · Shrink a model'],
+  ['cs', 'Computer Science', ENG, 'Train a neural network · Test a model on new data · Shrink a model'],
   ['rocket', 'Aerospace', ENG, 'Design a nozzle · Fly a model rocket · Simulate a part'],
   ['physics', 'Physics', ENG, 'Fly a model rocket · Simulate a part · GPU speed test'],
   ['chemistry', 'Chemistry', ENG, 'Analyze a dataset · Make a file · Train on your table'],
@@ -25,9 +25,9 @@ export const HUBS = [
   ['econ', 'Economics', BIZ, 'Forecast sales · Analyze a survey'],
   ['film', 'Film & Digital Media', ARTS, 'Render a Blender scene · Subtitles from video · Rough cut'],
   ['art', 'Art & Design', ARTS, 'Colors from a photo · Repeating pattern · Clean sketch lines'],
-  ['music', 'Music', ARTS, 'Find the tempo and key · Master a track · Split into stems'],
+  ['music', 'Music', ARTS, 'Find the tempo and key · Master a track · Clean up a recording'],
   ['journalism', 'Communication & Journalism', ARTS, 'Transcribe a lecture · Subtitles · Summarize a reading'],
-  ['humanities', 'English, History & Philosophy', HUM, 'Summarize a reading · Check citations · Translate a reading'],
+  ['humanities', 'English, History & Philosophy', HUM, 'Summarize a reading · Check citations · Word trends across texts'],
   ['social-science', 'Political Science & Sociology', HUM, 'Analyze a survey · Sort reviews'],
   ['education', 'Education', HUM, 'Practice quiz · Flashcards from notes'],
   ['everyone', 'All majors', ALL, 'Every tool in the lab, in one place'],
