@@ -1,6 +1,6 @@
 # OpenCompute Lab website
 
-The public landing page for OpenCompute Lab: built to turn the computers already on campus into one lab. It only describes the project and links to the lab at https://lab.opencomputelab.me; nothing here talks to the lab.
+The public landing page for OpenCompute Lab, built by Maverick Thompson at St. Thomas in Saint Paul to turn the computers already on campus into one lab: 28 hubs, most named after a St. Thomas major, and 60+ tools you run from a browser, free within your quota. It only describes the project and links to the lab at https://lab.opencomputelab.me; nothing here talks to the lab.
 
 Live at https://opencomputelab.me (GitHub Pages, `main` branch, root folder).
 
@@ -19,10 +19,10 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `js/text.js`: the per-word headline and small-text animations, the loader, and reveals.
 - `js/menu.js`: the menu, page links that jump, Escape.
 - `js/tiles.js`: the four tool tiles that open from the middle, all one size (16:10, 9:16 phone clips under 760 px), staggered in height on wide screens.
-- `js/extras.js`: the two marquees, the "How a run goes" words that light up as you read, the 25 / 60+ / $0 counters, the footer letters and Saint Paul clock, and the cursor dot (mouse and trackpad only; "Open" over the hub 3D view).
+- `js/extras.js`: the two marquees, the "How a run goes" words that light up as you read, the 28 / 60+ / $0 counters, the footer letters and Saint Paul clock, and the cursor dot (mouse and trackpad only; "Open" over the hub 3D view).
 - `js/cables.js`: the two cable bundles (`#rib1` into the intro, `#rib2` falling into the hubs window).
 - `js/reel.js`: the run card that opens from the small picture into the big run, its hold and the 1.3 s cap.
-- `js/hubs.js`: the hub fall-in (hole, world, flash, halo), the list of 25 hubs with the pin and pictures.
+- `js/hubs.js`: the hub fall-in (hole, world, flash, halo), the list of 28 hubs with the pin and pictures.
 - `js/scroll.js`: the scroll cap, auto-complete, the hub pull and snap, and the loop back to the top. On touch screens (`pointer: coarse`) none of it runs: native scrolling.
 - `js/scene/gpu.js`, `js/scene/reel3d.js`, `js/scene/hubs3d.js`: the three WebGL scenes (hero GPU and its cable, the reel shader card, the hub GPUs with name plates and wires); `js/scene/shared.js` holds what they share.
 - `media/`: the recordings and posters (`media/phone/` for phones, `media/hubs/<slug>.jpg` for each hub).

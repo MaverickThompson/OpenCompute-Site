@@ -21,9 +21,9 @@ initTiles();
 initHubs();
 initExtras();
 
-/* the rest of the lab */
-const rows = [['studio', 'Studio', 'One workspace for every tool, in Simple or Pro.'], ['file', 'Make a file', 'Ask in plain words and get a file that works.'], ['work', 'My work', 'Your runs, their results and what to do next.'], ['computers', 'Computers', "The lab's machines and what they are running now."], ['spaces', 'Spaces', 'Show what you made.'], ['vote', 'Vote', 'Pick the tools we build next.'], ['help', 'Help', 'How it works, the rules and who to ask.']];
-$('#rows').innerHTML = rows.map(([id, n, d]) => `<div class="row" id="lab-${id}" tabindex="-1"><h3>${n}</h3><p>${d}</p></div>`).join('');
+/* the rest of the lab, each row with a link to its page on the lab (Make a file opens from /studio: ?make=1 only works on a project) */
+const rows = [['hubs', 'Hubs', '/hubs', 'Every hub and the tools inside it.'], ['studio', 'Studio', '/studio', 'One workspace for every tool, in Simple or Pro.'], ['file', 'Make a file', '/studio', 'Ask in plain words and get a file that works.'], ['work', 'My work', '/work', 'Your runs, their results and what to do next.'], ['computers', 'Computers', '/gpus', "The lab's machines and what they are running now."], ['spaces', 'Spaces', '/spaces', 'Show what you made.'], ['vote', 'Vote', '/vote', 'Vote on which tools get built next.'], ['help', 'Help', '/help', 'How it works, the rules and who to ask.']];
+$('#rows').innerHTML = rows.map(([id, n, path, d]) => `<div class="row" id="lab-${id}" tabindex="-1"><h3>${n}</h3><p>${d} <a href="https://lab.opencomputelab.me${path}" target="_blank" rel="noopener">Open ${n} in the lab</a></p></div>`).join('');
 
 initCables();
 

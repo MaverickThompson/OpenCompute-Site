@@ -47,6 +47,7 @@ body:has(#menu.open) .gpu3d,body:has(#menu.open) #rib1{visibility:hidden}
 @media (hover:hover){#menu li a:hover{color:var(--accent)}}
 #menu .side{align-self:end;color:var(--mute);max-width:36ch}
 #menu .side p+p{margin-top:16px}
+#menu .side .links a{display:block;width:fit-content;padding:8px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* hero */
 .hero{position:relative;height:100vh;min-height:620px;overflow:hidden}
@@ -138,6 +139,7 @@ body:has(#pin.open) .bar{transform:translateY(-110%)}
 .pcap{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .pcap h3{font-size:clamp(26px,2.6vw,40px);line-height:1.1}
 .pcap p{margin-top:6px;color:var(--dim)}
+.pnew{font-size:14px;color:var(--dim)}   /* the muted color on the dark panel (--mute is too faint on --ink) */
 
 /* the rest of the lab */
 .list{padding:14vh var(--gut)}
@@ -146,6 +148,7 @@ body:has(#pin.open) .bar{transform:translateY(-110%)}
 .row:last-child{border-bottom:1px solid var(--line)}
 .row h3{font-size:clamp(22px,2.1vw,32px);line-height:1.15}
 .row p{font-size:17px;color:var(--mute);max-width:48ch}
+.row p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .row:focus{outline:none}
 .row:focus h3{color:#C43C08}
 
@@ -266,4 +269,5 @@ footer.in .big .fl{transform:none}
   #menu{grid-template-columns:1fr 1fr;padding-top:76px}#menu li a{font-size:24px}
 }
 @media (max-width:370px){.pills .dark{display:none}}
+@media (max-width:560px){.pills .lab{display:none}}   /* no room on a phone: the menu has Open the lab */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

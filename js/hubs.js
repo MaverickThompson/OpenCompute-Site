@@ -1,4 +1,4 @@
-// The hubs: the window you fall into, the 3D hub GPUs three a page, and the list of all 25 with a picture of each.
+// The hubs: the window you fall into, the 3D hub GPUs three a page, and the list of all 28 with a picture of each.
 import { $, TOUCH, clamp } from './base.js';
 
 // one color per area of majors, the same as the lab's
@@ -21,7 +21,10 @@ export const HUBS = [
   ['exercise', 'Exercise Science', HEALTH, 'Analyze a dataset · Practice quiz'],
   ['public-health', 'Public Health', HEALTH, 'Analyze a survey · Forecast a trend'],
   ['business', 'Business Administration', BIZ, 'Forecast sales · Value a company · Try a price change'],
+  ['marketing', 'Marketing Management', BIZ, 'Find what a customer is worth · Split an ad budget · Forecast a new product'],
   ['finance', 'Financial Management', BIZ, 'Measure portfolio risk · Value a company · Test a strategy'],
+  ['accounting', 'Accounting', BIZ, 'Balance the books · Depreciate an asset · Cost your inventory'],
+  ['entrepreneurship', 'Entrepreneurship', BIZ, "Split a startup's shares · Find your break-even and runway · Find what a customer is worth"],
   ['econ', 'Economics', BIZ, 'Forecast sales · Analyze a survey'],
   ['film', 'Film & Digital Media', ARTS, 'Render a Blender scene · Subtitles from video · Rough cut'],
   ['art', 'Art & Design', ARTS, 'Colors from a photo · Repeating pattern · Clean sketch lines'],
@@ -33,7 +36,7 @@ export const HUBS = [
   ['everyone', 'All majors', ALL, 'Every tool in the lab, in one place'],
 ];
 // the big word on each 3D hub's name plate (the plate writes it in sentence case)
-const WORD = { 'robotics': 'ROBOTICS', 'cs': 'COMPUTE', 'rocket': 'AEROSPACE', 'physics': 'PHYSICS', 'chemistry': 'CHEM', 'ece': 'CIRCUITS', 'civil': 'CIVIL', 'math': 'MATH', 'environment': 'EARTH', 'nursing': 'NURSING', 'biology': 'BIOLOGY', 'psychology': 'PSYCH', 'exercise': 'EXERCISE', 'public-health': 'PUBLIC', 'business': 'CAPITAL', 'finance': 'FINANCE', 'econ': 'ECON', 'film': 'FILM', 'art': 'ART', 'music': 'MUSIC', 'journalism': 'PRESS', 'humanities': 'TEXTS', 'social-science': 'SOCIETY', 'education': 'TEACH', 'everyone': 'STUDY' };
+const WORD = { 'robotics': 'ROBOTICS', 'cs': 'COMPUTE', 'rocket': 'AEROSPACE', 'physics': 'PHYSICS', 'chemistry': 'CHEM', 'ece': 'CIRCUITS', 'civil': 'CIVIL', 'math': 'MATH', 'environment': 'EARTH', 'nursing': 'NURSING', 'biology': 'BIOLOGY', 'psychology': 'PSYCH', 'exercise': 'EXERCISE', 'public-health': 'PUBLIC', 'business': 'CAPITAL', 'marketing': 'MARKET', 'finance': 'FINANCE', 'accounting': 'LEDGER', 'entrepreneurship': 'STARTUP', 'econ': 'ECON', 'film': 'FILM', 'art': 'ART', 'music': 'MUSIC', 'journalism': 'PRESS', 'humanities': 'TEXTS', 'social-science': 'SOCIETY', 'education': 'TEACH', 'everyone': 'STUDY' };
 export const HPAGES = (HUBS.length - 3) / 3;
 
 let pin, plist, imA, imB, hubOn = -1, front;

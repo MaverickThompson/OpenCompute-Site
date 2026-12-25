@@ -12,7 +12,16 @@ const need = (f, why) => existsSync(root + f) || fail(`${f} is missing (${why})`
 
 // 1. what index.html and the CSS point at
 const html = readFileSync(root + 'index.html', 'utf8');
-for (const [, f] of html.matchAll(/(?:src|href|data-src)="(?!https?:|#)([^"]+)"/g)) need(f, 'index.html');
+for (const [, f] of html.matchAll(/(?:src|href|data-src)="(?!https?:|#|mailto:)([^"]+)"/g)) need(f, 'index.html');
+// every link out of the page goes to the lab or a named profile, and a new tab never gets this page's window
+for (const [, a] of html.matchAll(/<a ([^>]*)>/g)) {
+  const href = a.match(/href="([^"]*)"/)?.[1] ?? '';
+  if (/localhost|127\.0\.0\.1|claude\.ai/.test(href) || href === '#') fail(`index.html links to ${href}`);
+  if (/target="_blank"/.test(a) && !/rel="noopener"/.test(a)) fail(`index.html opens ${href} in a new tab without rel="noopener"`);
+  // the #lab-<id> rows are made by main.js from its rows list
+  const onPage = href.startsWith('#lab-') ? readFileSync(root + 'js/main.js', 'utf8').includes(`['${href.slice(5)}', `) : html.includes(`id="${href.slice(1)}"`);
+  if (href.startsWith('#') && !onPage) fail(`index.html links to ${href}, which is not on the page`);
+}
 const map = JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
 for (const f of Object.values(map)) need(f.replace('./', ''), 'import map');
 for (const css of ['css/fonts.css', 'css/site.css', 'css/tokens.css'])
@@ -25,7 +34,7 @@ if (clips.length !== 4) fail(`tiles.js lists ${clips.length} tools, not 4`);
 for (const m of clips)
   for (const dir of ['media/', 'media/phone/']) for (const ext of ['.mp4', '.jpg']) need(dir + m + ext, 'tiles.js');
 const slugs = [...js('hubs.js').matchAll(/^ {2}\['([a-z-]+)', '/gm)].map(m => m[1]);
-if (slugs.length !== 25) fail(`hubs.js lists ${slugs.length} hubs, not 25`);
+if (slugs.length !== 28) fail(`hubs.js lists ${slugs.length} hubs, not 28`);
 for (const s of slugs) need(`media/hubs/${s}.jpg`, 'hubs.js');
 
 // 3. every module parses

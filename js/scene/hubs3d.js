@@ -1,5 +1,5 @@
 // The hub GPUs inside the hubs window: one card per hub with a name plate and a cable bundle, three a page.
-// Six cards are reused for all 25 hubs as you scroll; click one to open that hub.
+// Six cards are reused for all 28 hubs as you scroll; click one to open that hub.
 import {
   ACESFilmicToneMapping, AmbientLight, BoxGeometry, CanvasTexture, CatmullRomCurve3, Clock,
   CylinderGeometry, DirectionalLight, Group, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Object3D,
