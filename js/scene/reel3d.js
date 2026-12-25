@@ -93,13 +93,15 @@ export function OCREEL(canvas, opts) {
   // the shader compiles before the first real render (in parallel where the browser can), not mid-scroll
   let ready = false; renderer.compileAsync(scene, camera).then(() => { ready = true; }, () => { ready = true; });
 
-  // the camera sits so one scene unit is one CSS pixel, centred on the window
+  // the camera sits so one scene unit is one CSS pixel, centred on the window (on touch, on the canvas, which is in the page)
   let w = 1, h = 1;
   function resize() {
-    w = innerWidth; h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    w = opts.touch ? canvas.clientWidth || 1 : innerWidth; h = opts.touch ? canvas.clientHeight || 1 : innerHeight;
+    if (opts.touch) renderer.setPixelRatio(Math.min(pixelRatio(), 4096 / h));   // a tall canvas stays under 4096 device pixels
+    renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.position.set(0, 0, h / 2 / Math.tan(MathUtils.degToRad(17.5))); camera.updateProjectionMatrix();
   }
-  resize(); onWidthResize(resize);
+  resize(); opts.touch ? new ResizeObserver(resize).observe(canvas) : onWidthResize(resize);
 
   const lerp = (a, b, k) => a + (b - a) * k;
   // the small picture shows each clip for 4.2 s, then changes over 1.4 s, the two kinds of change taking turns
@@ -107,11 +109,12 @@ export function OCREEL(canvas, opts) {
   const HOLD = 4.2, CHANGE = 1.4;
   opts.clips.forEach(v => { v.loop = true; v.play().catch(() => {}); });
   return {
-    // small and big are the two boxes' screen rectangles, p how far open (0 to 1), t the time in seconds
-    render(small, big, p, t) {
+    // small and big are the two boxes' rectangles on the canvas, p how far open (0 to 1), t the time in seconds;
+    // off (touch only): the canvas itself is off screen
+    render(small, big, p, t, bend, off) {
       if (t - since > HOLD + CHANGE) { cur = (cur + 1) % clips.length; since = t; type = 1 - type; }
       // hidden first: a hidden card draws nothing (main.js may set visibility too, so compare with what is there)
-      const vis = big.bottom < 0 || small.top > h && p === 0 ? 'hidden' : 'visible';
+      const vis = (opts.touch ? off : big.bottom < 0 || small.top > h && p === 0) ? 'hidden' : 'visible';
       if (canvas.style.visibility !== vis) canvas.style.visibility = vis;
       if (vis === 'hidden' || !ready) return;
       const k = Math.max(0, Math.min(1, (t - since - HOLD) / CHANGE));

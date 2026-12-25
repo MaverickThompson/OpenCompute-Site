@@ -1,7 +1,8 @@
 // The reel: a living picture in the intro that snaps open into the big run as you scroll.
-import { $, L, TOUCH, clamp, frameStart, onWidthResize, rect, reduce, st } from './base.js';
+import { $, L, TOUCH, clamp, frameStart, fresh, onWidthResize, rect, reduce, st } from './base.js';
 
 const vB = $('#vBig'), anchor = $('#anchor'), reelBox = $('#reelBox'), reelSec = $('#reel'), rlab = document.querySelector('.reel-label');
+const cv = $('#reel3d'), intro = $('#intro');
 let held = reduce;   // the Pause button under the big run
 const showHeld = () => { rlab.textContent = held ? 'Play' : 'Pause'; held ? vB.pause() : vB.play().catch(() => {}); };
 
@@ -12,9 +13,20 @@ function fitReel() {
   Object.assign(reelBox.style, { left: (innerWidth - w) / 2 + 'px', right: 'auto', width: w + 'px', top: (innerHeight - h) / 2 + 'px', bottom: 'auto', height: h + 'px' });
 }
 
+/* touch: the card's canvas covers the page from the top of the intro to the bottom of the reel, so it scrolls natively
+   with the text instead of a fixed canvas being redrawn a frame late */
+function placeCanvas() {
+  const i = fresh(intro), r = fresh(reelSec), c = fresh(cv);
+  cv.style.top = cv.offsetTop + i.top - c.top + 'px'; cv.style.height = r.bottom - i.top + 'px';
+}
+
 export function initReel() {
   rlab.addEventListener('click', () => { held = !held; showHeld(); });
   fitReel(); vB.addEventListener('loadedmetadata', fitReel); onWidthResize(fitReel);
+  if (TOUCH) {
+    placeCanvas(); onWidthResize(placeCanvas); document.fonts && document.fonts.ready.then(placeCanvas);
+    const ro = new ResizeObserver(placeCanvas); ro.observe(intro); ro.observe(reelSec);
+  }
   showHeld();
 }
 
@@ -28,7 +40,7 @@ let R3 = null;
 export const reelReady = () => !!R3;
 export function startReel3D(OCREEL) {
   loadReel();
-  try { R3 = OCREEL($('#reel3d'), { clips: [...document.querySelectorAll('.vclip')], big: vB }); } catch (e) { $('#reel3d').style.display = 'none'; }
+  try { R3 = OCREEL(cv, { clips: [...document.querySelectorAll('.vclip')], big: vB, touch: TOUCH }); } catch (e) { cv.style.display = 'none'; }
 }
 
 let rNear = null, lastP = 0, bend = 0, rT = 0, rWas = 0, rArmed = false;
@@ -54,7 +66,11 @@ export function reelFrame(t) {
   bend += (clamp(Math.abs(v) * 14, 0, 1) * Math.sign(v || 1) - bend) * .12;
   rlab.classList.toggle('on', p > .97);
   const near = y > S - innerHeight * 1.6 && y < E + innerHeight * .9;
-  if (near !== rNear) { rNear = near; $('#reel3d').style.visibility = near ? 'visible' : 'hidden'; document.querySelectorAll('.vsrc').forEach(v => near && !(held && v === vB) && !reduce ? v.play().catch(() => {}) : v.pause()); }
+  if (near !== rNear) { rNear = near; cv.style.visibility = near ? 'visible' : 'hidden'; document.querySelectorAll('.vsrc').forEach(v => near && !(held && v === vB) && !reduce ? v.play().catch(() => {}) : v.pause()); }
   if (!near) return;
-  R3.render(rect(anchor), rect(reelBox), e, t, Math.abs(bend) * (1 - Math.abs(e - .5) * .6));
+  const tw = Math.abs(bend) * (1 - Math.abs(e - .5) * .6);
+  if (!TOUCH) return R3.render(rect(anchor), rect(reelBox), e, t, tw);
+  // touch: the boxes in the canvas's own coordinates, so the card's place comes from the native scroll
+  const c = rect(cv), inCv = r => ({ left: r.left - c.left, top: r.top - c.top, width: r.width, height: r.height, bottom: r.bottom - c.top });
+  R3.render(inCv(rect(anchor)), inCv(rect(reelBox)), e, t, tw, c.bottom < 0 || c.top > innerHeight);
 }

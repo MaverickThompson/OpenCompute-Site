@@ -85,6 +85,8 @@ body:has(#menu.open) .gpu3d,body:has(#menu.open) #rib1{visibility:hidden}
 .reelsec{position:relative;height:100vh;z-index:6;pointer-events:none}
 .reel-box{position:absolute;left:3vw;right:3vw;top:7vh;bottom:7vh}
 #reel3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:5;pointer-events:none}
+/* phones and tablets: the card's canvas sits in the page from the intro to the reel's end, so native scrolling moves it with the text (reel.js sets top and height) */
+.touch #reel3d{position:absolute;inset:auto;left:0;width:100%;height:0}
 .vsrc{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
 .reel-foot{position:absolute;left:3vw;right:3vw;bottom:calc(5vh - 22px);height:44px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--mute);font-size:15px}
 .reel-label{opacity:0;visibility:hidden;color:var(--ink);transition:opacity .2s,visibility 0s .2s,background .15s,transform .12s var(--out)}
