@@ -225,6 +225,14 @@ footer.in .big .fl{transform:none}
 .fclock{display:flex;justify-content:space-between;gap:16px;margin-top:6vh;padding-top:20px;border-top:1px solid #2A2927;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
 .fclock b{color:#fff;font-weight:500}
 @media (prefers-reduced-motion:reduce){.grain{display:none}}
+/* phones: keep only what the phone's compositor can do for free */
+.touch .grain{display:none}
+.touch .bar.solid{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(241,240,236,.97)}
+.touch .how .orb{filter:none;transform:none!important;opacity:.7}
+.touch .marq .trk{animation:mq 38s linear infinite}
+.touch .marq.b .trk{animation-duration:46s;animation-direction:reverse}
+@keyframes mq{to{transform:translate3d(-33.333%,0,0)}}
+.touch .tile:hover{transform:none}
 
 @media (max-width:760px){
   :root{--gut:20px}

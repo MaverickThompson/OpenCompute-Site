@@ -5,6 +5,7 @@ export const TOUCH = matchMedia('(pointer: coarse)').matches;   // phones and ta
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const ease = t => 1 - Math.pow(1 - t, 3);
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { onWidthResize } from './resize.js';
 
 export const st = {
   heroReady: false,

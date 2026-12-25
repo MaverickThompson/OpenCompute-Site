@@ -1,5 +1,5 @@
 // The reel: a living picture in the intro that snaps open into the big run as you scroll.
-import { $, L, TOUCH, clamp, reduce, st } from './base.js';
+import { $, L, TOUCH, clamp, onWidthResize, reduce, st } from './base.js';
 
 const vB = $('#vBig'), anchor = $('#anchor'), reelBox = $('#reelBox'), reelSec = $('#reel'), rlab = document.querySelector('.reel-label');
 let held = reduce;   // the Pause button under the big run
@@ -14,7 +14,7 @@ function fitReel() {
 
 export function initReel() {
   rlab.addEventListener('click', () => { held = !held; showHeld(); });
-  fitReel(); vB.addEventListener('loadedmetadata', fitReel); addEventListener('resize', fitReel);
+  fitReel(); vB.addEventListener('loadedmetadata', fitReel); onWidthResize(fitReel);
   showHeld();
 }
 

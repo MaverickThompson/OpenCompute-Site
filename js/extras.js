@@ -2,7 +2,7 @@
 import { $, L, TOUCH, clamp, reduce } from './base.js';
 
 const FINE = !TOUCH && matchMedia('(hover: hover) and (pointer: fine)').matches;   // no custom cursor on touch or (hover:none)
-let m1, m2, x1 = 0, x2 = 0, sk = 0, fill, fws = [], how, orb, cur, mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+let lit = -1, m1, m2, x1 = 0, x2 = 0, sk = 0, fill, fws = [], how, orb, cur, mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
 
 export function initExtras() {
   /* marquees: majors, then tools */
@@ -51,7 +51,7 @@ export function initExtras() {
 }
 
 export function extrasFrame(vh) {
-  if (!reduce) {
+  if (!reduce && !TOUCH) {   // on touch the marquees are a CSS animation
     const v = L ? (L.velocity || 0) : 0; sk += (clamp(v * .35, -14, 14) - sk) * .1;
     x1 -= .6 + Math.abs(v) * .25; x2 += .4 + Math.abs(v) * .15;
     const w1 = m1.scrollWidth / 3, w2 = m2.scrollWidth / 3;
@@ -60,9 +60,9 @@ export function extrasFrame(vh) {
   }
   /* words light up as the paragraph rises through the screen */
   const r = fill.getBoundingClientRect(), k = Math.round(clamp((vh * .78 - r.top) / (r.height + vh * .35)) * fws.length);
-  fws.forEach((w, i) => w.classList.toggle('on', i < k));
+  if (k !== lit) { lit = k; fws.forEach((w, i) => w.classList.toggle('on', i < k)); }
   const hr = how.getBoundingClientRect();
   if (hr.top < 60 && hr.bottom > 60) document.body.classList.add('dk');   // the logo turns white over the dark panel (after hubFrame's toggle)
-  if (hr.bottom > 0 && hr.top < vh) orb.style.transform = `translate3d(${(mx / innerWidth - .5) * -60}px,${(hr.top / vh) * -120}px,0)`;
+  if (!TOUCH && hr.bottom > 0 && hr.top < vh) orb.style.transform = `translate3d(${(mx / innerWidth - .5) * -60}px,${(hr.top / vh) * -120}px,0)`;
   if (cur) { cx += (mx - cx) * .2; cy += (my - cy) * .2; cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; }
 }

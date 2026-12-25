@@ -8,6 +8,7 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CARD, COARSE, bladeGeometry, bladeMaterial, bodyMaterial, cableMaterial, chromeMaterial, darkMaterial, frames, metalMaterial, moved, pixelRatio, tubeGeometry, writeTube } from './shared.js';
+import { onWidthResize } from '../resize.js';
 
 // each cable in the bundle: color, radius, and its offset from the bundle's centre line (along the normal, the binormal)
 const CABLES = [[0x17171d, .032, 0, 0], [0x2e2e32, .028, .062, .01], [0x23232b, .032, -.062, 0], [0x6e6e74, .024, .03, .055], [0x1a1a22, .03, -.032, .054], [0x3e3e43, .024, 0, -.056]];
@@ -123,7 +124,7 @@ export function OCGPU(canvas) {
     const s = 1.2 / card.scale.x; socket.scale.set(s, 1, s * 1.1);
     last = [];   // the cable's far end and shape depend on the window
   }
-  resize(); addEventListener('resize', resize);
+  resize(); onWidthResize(resize);
 
   let px = 0, py = 0, sx = 0, sy = 0;   // pointer, and the pointer smoothed
   addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; });

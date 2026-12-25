@@ -1,5 +1,5 @@
 // The cable bundles: one runs from the hero GPU into the intro (#rib1), one falls into the hubs window (#rib2).
-import { $, L, clamp } from './base.js';
+import { $, L, clamp, onWidthResize } from './base.js';
 
 const rib1 = $('#rib1'), rib1p = $('#rib1p'), rib2 = $('#rib2'), rib2p = $('#rib2p');
 
@@ -59,7 +59,7 @@ function layout() {
 }
 
 export function initCables() {
-  layout(); addEventListener('resize', layout); document.fonts && document.fonts.ready.then(layout);
+  layout(); onWidthResize(layout); document.fonts && document.fonts.ready.then(layout);
 }
 
 const qio = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;

@@ -2,6 +2,7 @@
 // clips in duotone; as you scroll it peels open into the big run, in colour.
 import { MathUtils, Mesh, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene, ShaderMaterial, Vector4, VideoTexture, WebGLRenderer } from 'three';
 import { COARSE } from './shared.js';
+import { onWidthResize } from '../resize.js';
 
 const vertexShader = `
       uniform vec4 uRA; uniform vec4 uRB; uniform float uP; uniform float uTw; varying vec2 vUv; varying float vP;
@@ -96,7 +97,7 @@ export function OCREEL(canvas, opts) {
     w = innerWidth; h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.position.set(0, 0, h / 2 / Math.tan(MathUtils.degToRad(17.5))); camera.updateProjectionMatrix();
   }
-  resize(); addEventListener('resize', resize);
+  resize(); onWidthResize(resize);
 
   const lerp = (a, b, k) => a + (b - a) * k;
   // the small picture shows each clip for 4.2 s, then changes over 1.4 s, the two kinds of change taking turns

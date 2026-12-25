@@ -9,6 +9,7 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CARD, COARSE, bladeGeometry, bladeMaterial, bodyMaterial, cableMaterial, chromeMaterial, darkMaterial, frames, metalMaterial, moved, pixelRatio, tubeGeometry, writeTube } from './shared.js';
+import { onWidthResize } from '../resize.js';
 
 // each cable in a card's bundle: color, radius, offset along the normal, offset along the binormal
 const CABLES = [[0x17171d, .034, 0, 0], [0x2e2e32, .03, .066, .008], [0x26262e, .034, -.066, 0], [0x6e6e74, .026, .033, .058], [0x1c1c24, .032, -.034, .057]];
@@ -96,7 +97,7 @@ export function OCHUBS(canvas, opts) {
     tall = vw / vh < 1; gap = tall ? 2.95 : 4.6;   // tall screens stack the hubs, wide ones line them up
     camera.position.z = tall ? vw / vh < .7 ? 21 : 18 : 16;
   }
-  resize(); addEventListener('resize', resize);
+  resize(); onWidthResize(resize);
 
   let px = 0, py = 0, sx = 0, sy = 0, page = 0, pageTo = 0, hover = -1;
   addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; });

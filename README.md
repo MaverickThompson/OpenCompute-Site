@@ -15,6 +15,7 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `js/main.js`: starts each part in order, runs the frame loop, and loads the 3D scenes after first paint (the reel card and the hub GPUs only when their sections are about a screen and a half away; the reel, so close to the top, also waits for the first scroll). No recording or hub picture is fetched at load: the reel's clips come with the first scroll, each tile's clip and poster a screen before the tile, the hub pictures with the hub GPUs.
 - `js/lenis.js`: smooth wheel scrolling (Lenis), with wheel steps capped at 200 px and passed through `window.__cap`.
 - `js/base.js`: small helpers, the touch and reduced-motion flags, and the state the parts share.
+- `js/resize.js`: `onWidthResize`, which on touch ignores the resizes the address bar fires while scrolling.
 - `js/text.js`: the per-word headline and small-text animations, the loader, and reveals.
 - `js/menu.js`: the menu, page links that jump, Escape.
 - `js/tiles.js`: the four tool tiles that open from the middle, all one size (16:10, 9:16 phone clips under 760 px), staggered in height on wide screens.
