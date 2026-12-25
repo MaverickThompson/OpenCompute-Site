@@ -1,6 +1,6 @@
 // The page script. The 3D parts load on their own afterwards, so the words and the loader never wait for three.js.
 import './lenis.js';
-import { $, L, TOUCH } from './base.js';
+import { $, L, TOUCH, frameStart, setStyle } from './base.js';
 import { splitWords, runLoader, watchReveals } from './text.js';
 import { initMenu, menuOpen } from './menu.js';
 import { initTiles, tileFrame } from './tiles.js';
@@ -32,8 +32,9 @@ const bar = document.querySelector('.bar'), heroTitle = $('#heroTitle');
 function frame(now) { requestAnimationFrame(frame); try { frameBody(now); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } } }
 function frameBody(now) {
   const t = now / 1000, vh = innerHeight, sy = scrollY;
+  frameStart();   // every rect the frame reads, before anything below writes a style
   { const dy = sy - (frameBody.y ?? sy); frameBody.y = sy; if (Math.abs(dy) > 2) bar.classList.toggle('hide', dy > 0 && sy > vh * .6 && !menuOpen()); }
-  heroTitle.style.transform = `translateY(${-Math.min(sy / vh, 1) * 160}px)`;
+  setStyle(heroTitle, 'transform', `translateY(${-Math.min(sy / vh, 1) * 160}px)`);
   cableFrame(vh);
   hubFrame(vh, sy);
   try { hubPull(vh); } catch (e) {}
@@ -59,8 +60,16 @@ requestAnimationFrame(() => setTimeout(() => import('./scene/gpu.js').then(({ OC
 // close to the top already, so it also waits for the first scroll: a page that is only opened fetches none of it.
 const whenNear = (el, margin, start) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: margin + ' 0px' }); o.observe(el); };
 const afterScroll = fn => scrollY > 0 ? fn() : addEventListener('scroll', fn, { once: true, passive: true });
+// the hub GPUs also start in idle time once someone scrolls, so building them doesn't land mid-flick a screen before the hubs
+let hubs3D = false;
+const startHubs = () => { if (hubs3D) return; hubs3D = true; import('./scene/hubs3d.js').then(({ OCHUBS }) => startHubs3D(OCHUBS), hideCanvas('#hub3d')); };
+// start them only once the page has sat still for 700 ms, so the build never lands in a flick (a phone pauses its frames for it)
+let lastMove = performance.now(); addEventListener('scroll', () => { lastMove = performance.now(); }, { passive: true });
+const idle = fn => { const go = () => (hubs3D ? 0 : performance.now() - lastMove > 700 ? fn() : setTimeout(() => idle(fn), 400));
+  window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1500); };   // iOS Safari before 18 has no requestIdleCallback
 afterScroll(() => {
   whenNear($('#intro'), '50%', loadReel);
   whenNear($('#reel'), '150%', () => import('./scene/reel3d.js').then(({ OCREEL }) => startReel3D(OCREEL), hideCanvas('#reel3d')));
+  idle(startHubs);
 });
-whenNear($('#hubs'), '150%', () => { hubPictures(); import('./scene/hubs3d.js').then(({ OCHUBS }) => startHubs3D(OCHUBS), hideCanvas('#hub3d')); });
+whenNear($('#hubs'), '150%', () => { hubPictures(); startHubs(); });

@@ -4,7 +4,7 @@ import { DoubleSide, DynamicDrawUsage, ExtrudeGeometry, MeshPhysicalMaterial, Me
 export const COARSE = typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches;
 // counts frames drawn by the hero GPU and the hub GPUs together; on touch screens their cables rebuild every other frame
 export const frames = { n: 0 };
-export const pixelRatio = () => Math.min(COARSE ? 1.5 : 2, devicePixelRatio || 1);
+export const pixelRatio = () => Math.min(COARSE ? 1.25 : 2, devicePixelRatio || 1);
 
 // the GPU card is 3.4 x 1.32 x 0.62
 export const CARD = { w: 3.4, h: 1.32, d: .62 };

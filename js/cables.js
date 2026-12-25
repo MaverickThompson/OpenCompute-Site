@@ -1,7 +1,7 @@
 // The cable bundles: one runs from the hero GPU into the intro (#rib1), one falls into the hubs window (#rib2).
-import { $, L, clamp, onWidthResize } from './base.js';
+import { $, L, TOUCH, clamp, onWidthResize, rect, setStyle } from './base.js';
 
-const rib1 = $('#rib1'), rib1p = $('#rib1p'), rib2 = $('#rib2'), rib2p = $('#rib2p');
+const rib1 = $('#rib1'), rib1p = $('#rib1p'), rib2 = $('#rib2'), rib2p = $('#rib2p'), intro = $('#intro'), hubs = $('#hubs');
 
 /* ribbons: paths sized to their sections */
 function ribbon(svg, path, build) {
@@ -40,9 +40,17 @@ function shapeBundle(svg, spread) {
   b.spread = spread;
 }
 let cableV = 0;   // scroll speed, smoothed: a fast scroll spreads the cables apart
+const REST = .12;   // the spread at rest
+// shapeBundle rewrites every strand's path, so it runs only when the spread has moved a whole step, at most every
+// 120 ms; on touch the spread stays at rest and the bundle is never rebuilt while scrolling
 function drawBundle(svg, d) {
   const b = svg._bundle; if (!b) return;
-  const want = .12 + cableV * .28; if (Math.abs(want - b.spread) > .03) shapeBundle(svg, want);
+  if (TOUCH) { if (b.spread !== REST) shapeBundle(svg, REST); }
+  else {
+    const want = REST + Math.min(.28, Math.round(cableV * .28 / .08) * .08), now = performance.now();
+    if (Math.abs(want - b.spread) > .001 && now - (b.shaped || 0) > 120) { shapeBundle(svg, want); b.shaped = now; b.d = -1; }
+  }
+  if (Math.abs(d - (b.d ?? -1)) < .001) return; b.d = d;
   b.sh.style.strokeDashoffset = b.sh._L * (1 - d);
   b.strands.forEach(st => st.els.forEach(([e]) => e.style.strokeDashoffset = e._L * (1 - d)));
 }
@@ -66,10 +74,10 @@ const qio = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 export function cableFrame(vh) {
   /* ribbon 1 draws as you scroll through the intro */
   { const v = L ? Math.abs(L.velocity || 0) : 0; cableV += (Math.min(1, v / 45) - cableV) * (v / 45 > cableV ? .25 : .06); }
-  const d1 = qio(clamp((vh * .4 - $('#intro').getBoundingClientRect().top + vh * .55) / (vh * 1.3))); rib1.style.visibility = d1 < .01 ? 'hidden' : ''; drawBundle(rib1, d1);
+  const d1 = qio(clamp((vh * .4 - rect(intro).top + vh * .55) / (vh * 1.3))); setStyle(rib1, 'visibility', d1 < .01 ? 'hidden' : ''); if (d1 >= .01) drawBundle(rib1, d1);
 
   /* ribbon 2 falls into the picture */
-  const htop = $('#hubs').getBoundingClientRect().top;
+  const htop = rect(hubs).top;
   const d2 = qio(clamp((vh - htop) / (vh * .6)));
-  rib2.style.visibility = d2 < .1 ? 'hidden' : ''; drawBundle(rib2, d2);
+  setStyle(rib2, 'visibility', d2 < .1 ? 'hidden' : ''); if (d2 >= .1) drawBundle(rib2, d2);
 }

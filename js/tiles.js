@@ -1,5 +1,5 @@
 // The four tool tiles: each recording opens out of its middle as you scroll.
-import { $, clamp, reduce } from './base.js';
+import { $, clamp, rect, reduce, setStyle } from './base.js';
 import { io } from './text.js';
 
 const tools = [
@@ -33,10 +33,10 @@ export function initTiles() {
 /* tiles grow out of their middle as you scroll (scrubbed, not timed) */
 export function tileFrame(vh) {
   tiles.forEach(({ a, img, v }) => {
-    const r = a.getBoundingClientRect(); const q = clamp((vh - r.top) / (vh * .8));
+    const r = rect(a); const q = clamp((vh - r.top) / (vh * .8));
     const e = 1 - Math.pow(1 - q, 3), ins = 50 * (1 - e);
-    img.style.clipPath = `inset(${ins}% ${ins}% ${ins}% ${ins}% round 10px)`;
-    v.style.transform = `scale(${1.35 - .35 * e})`;
+    setStyle(img, 'clipPath', `inset(${ins}% ${ins}% ${ins}% ${ins}% round 10px)`);
+    setStyle(v, 'transform', `scale(${1.35 - .35 * e})`);
     a.classList.toggle('in', q > .55);
   });
 }
