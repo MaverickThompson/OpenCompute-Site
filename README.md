@@ -28,7 +28,7 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `media/`: the recordings and posters (`media/phone/` for phones, `media/hubs/<slug>.jpg` for each hub).
 - `fonts/`, `vendor/`: copied and bundled from npm by `npm run vendor` (below). Committed, so Pages needs no build.
 - `scripts/vendor.mjs`, `scripts/check.mjs`: the vendoring script and a check that needs no browser.
-- `archive/2026-12-21-old-homepage/`: the previous homepage, kept for reference.
+- `survey/`: the student survey (opencomputelab.me/survey), which the QR code opens. The previous homepage is no longer served; it stays in git history.
 - `CNAME`, `.nojekyll`, `favicon.svg`: for GitHub Pages and the tab icon.
 
 ## Run it on your own computer
