@@ -1,0 +1,14 @@
+:root{
+  --bg:#F1F0EC;
+  --ink:#0E0E0F;
+  --accent:#FF5A1F;
+  --mute:#625E57;
+  --line:#D8D5CC;
+  --fill:#E3E0D8;
+  --dim:#ABA69D;
+  --gut:28px;
+  --r:10px;
+  --R:20px;
+  --disp:"OCD","OC",system-ui,sans-serif;
+  --out:cubic-bezier(.23,1,.32,1);
+}

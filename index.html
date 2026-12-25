@@ -1,336 +1,139 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F1F0EC">
 <title>OpenCompute Lab</title>
-<meta name="description" content="OpenCompute Lab: invite-only GPU sharing for a student AI club. Members run approved AI workloads on the club's own GPU, in sealed containers, with fair limits and measured results.">
+<meta name="description" content="Shared GPUs for every major. Built to turn the computers already on campus into one lab: pick a tool and press Run, and a lab computer does the work.">
 <meta property="og:title" content="OpenCompute Lab">
-<meta property="og:description" content="OpenCompute Lab: invite-only GPU sharing for a student AI club. Members run approved AI workloads on the club's own GPU, in sealed containers, with fair limits and measured results.">
+<meta property="og:description" content="Shared GPUs for every major. Pick a tool and press Run.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#FAF8F2">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/three-addons/","lenis":"./vendor/lenis.min.js"}}</script>
+<!-- the page script's own modules, fetched together instead of one import at a time (three.js stays out: it loads after first paint) -->
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/lenis.js"><link rel="modulepreload" href="vendor/lenis.min.js">
+<link rel="modulepreload" href="js/base.js"><link rel="modulepreload" href="js/resize.js"><link rel="modulepreload" href="js/text.js"><link rel="modulepreload" href="js/menu.js">
+<link rel="modulepreload" href="js/tiles.js"><link rel="modulepreload" href="js/hubs.js"><link rel="modulepreload" href="js/cables.js">
+<link rel="modulepreload" href="js/reel.js"><link rel="modulepreload" href="js/scroll.js"><link rel="modulepreload" href="js/extras.js">
+<script type="module" src="js/main.js"></script>
 </head>
-<body>
-<div class="backdrop" id="backdrop" aria-hidden="true"><div class="grid" id="bpGrid"></div><div class="fig f1" data-fig="card"></div><div class="fig f2" data-fig="chip"></div><div class="fig f3" data-fig="fan"></div><div class="fig f4" data-fig="board"></div></div>
+<body class="locked">
 
-<div class="nav-shell">
-  <header class="nav glass" id="nav">
-    <nav class="nav-left" aria-label="Sections">
-      <a href="#campus" data-nav="campus">Campus map</a>
-      <a href="#how" data-nav="how">How it works</a>
-      <a href="#workloads" data-nav="workloads">Workloads</a>
-      <a href="#limits" data-nav="limits">Limits</a>
-    </nav>
-    <a class="logo" href="#top" aria-label="OpenCompute Lab, back to top">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#18283F" stroke-width="1.8" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#4267AB" stroke="none"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></svg>
-      <span class="logo-word">OpenCompute Lab</span>
-    </a>
-    <div class="nav-right"><a class="btn secondary nav-survey" href="#student-survey">Survey</a><a class="btn secondary" href="https://lab.opencomputelab.me">Sign in</a><a class="btn primary nav-invite" href="#join">Request an invite</a></div>
-  </header>
-</div>
+<a class="skip" href="#work">Skip to the tools</a>
+<div id="loader" role="status" aria-label="Loading"><div class="ld-orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ld-ring" id="ldRing" cx="60" cy="60" r="54"/><g class="ld-blades" fill="#0E0E0F"><path d="M60 60 C62 46 68 35 76 29 C73 41 69 51 60 60Z"/><path d="M60 60 C62 46 68 35 76 29 C73 41 69 51 60 60Z" transform="rotate(72 60 60)"/><path d="M60 60 C62 46 68 35 76 29 C73 41 69 51 60 60Z" transform="rotate(144 60 60)"/><path d="M60 60 C62 46 68 35 76 29 C73 41 69 51 60 60Z" transform="rotate(216 60 60)"/><path d="M60 60 C62 46 68 35 76 29 C73 41 69 51 60 60Z" transform="rotate(288 60 60)"/></g><circle cx="60" cy="60" r="6" fill="#FF5A1F"/></svg></div><div class="ld-num" id="ldNum" aria-hidden="true">0<small>%</small></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="logo" href="#top"><i></i>OpenCompute Lab</a>
+  <div class="pills">
+    <a class="pill dark" href="#work">Start a job</a>
+    <a class="pill light lab" href="https://lab.opencomputelab.me/" target="_blank" rel="noopener">Open the lab</a>
+    <button class="pill light" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<nav id="menu" aria-label="Menu">
+  <ul>
+    <li><a href="#hubs">Hubs</a></li><li><a href="#lab-studio">Studio</a></li><li><a href="#lab-file">Make a file</a></li>
+    <li><a href="#lab-work">My work</a></li><li><a href="#lab-computers">Computers</a></li><li><a href="#lab-spaces">Spaces</a></li>
+    <li><a href="#lab-vote">Vote</a></li><li><a href="#lab-help">Help</a></li>
+  </ul>
+  <div class="side"><p>Built to share campus computers for student work. Free within your quota.</p><p>Built by Maverick Thompson.</p>
+    <p class="links"><a href="https://lab.opencomputelab.me/" target="_blank" rel="noopener">Open the lab</a><a href="mailto:thom1387@stthomas.edu">Email thom1387@stthomas.edu</a><a href="https://github.com/MaverickThompson" target="_blank" rel="noopener">GitHub</a></p></div>
+</nav>
 
 <main id="top">
-  <!-- HERO -->
-  <section class="track" id="hero" aria-label="Introduction">
-    <div class="stage">
-      <div class="stage-bg" id="stageBg"></div>
-      <div class="hero-title" id="heroTitle">
-        <p class="label hero-eyebrow">Invite-only GPU sharing for a student AI club</p>
-        <h1 class="display echo" data-echo>Shared GPU power.</h1>
-        <p class="sub">For the VIBE club.</p>
-      </div>
-      <div class="sweep l" data-c="0.34"><h2 class="display echo" data-echo>A new angle on compute.</h2></div>
-      <div class="sweep c" data-c="0.58"><h2 class="display echo" data-echo>Unlock the chip.</h2></div>
-      <div class="sweep l" data-c="0.82"><h2 class="display echo" data-echo>A new perspective on training.</h2></div>
-      <div class="gpu-pos" id="heroGpu"><div class="gpu" data-gpu></div></div>
-      <div class="hero-foot">
-        <div class="copy glass" id="heroCopy">
-          <span>Run approved AI workloads on the club's own GPU. Free to members, within fair limits.</span>
-          <a class="btn primary" href="#how">See how it works</a>
-        </div>
-        <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-        <span></span>
-      </div>
-    </div>
-  </section>
+<section class="hero" id="hero">
+  <canvas id="gpu3d" class="gpu3d" aria-hidden="true"></canvas>
+  <!-- split here, not by text.js, so the words exist at first paint (in place under the loader: .pre) -->
+  <h1 id="heroTitle" class="pre snap" aria-label="Press Run. The lab does the rest."><span class="ln slide" data-split><span class="lw"><span class="wd" style="transition-delay:0ms">Press</span> <span class="wd" style="transition-delay:25ms">Run.</span></span></span><span class="ln r down out" data-split data-lag="200"><span class="lw"><span class="wd" style="transition-delay:200ms">The</span> <span class="wd" style="transition-delay:225ms">lab</span> <span class="wd" style="transition-delay:250ms">does</span></span></span><span class="ln" data-split data-lag="380"><span class="lw"><span class="wd" style="transition-delay:380ms">the</span> <span class="wd" style="transition-delay:405ms">rest.</span></span></span></h1>
+  <!-- the text is spread over the whole circle once (textLength = 2π·52), so its end never runs into its start -->
+  <div class="spin" aria-hidden="true"><svg viewBox="0 0 132 132"><defs><path id="circ" d="M66 66 m-52 0 a52 52 0 1 1 104 0 a52 52 0 1 1 -104 0"/></defs><text><textPath href="#circ" textLength="322" lengthAdjust="spacing">SCROLL TO START · SCROLL TO START ·</textPath></text></svg><i></i></div>
+  <p class="hero-note pre" data-small><span class="sw" style="--d:700ms">Built</span> <span class="sw" style="--d:750ms">to</span> <span class="sw" style="--d:800ms">share</span> <span class="sw" style="--d:850ms">campus</span> <span class="sw" style="--d:900ms">computers</span> <span class="sw" style="--d:950ms">with</span> <span class="sw" style="--d:1000ms">every</span> <span class="sw" style="--d:1050ms">major.</span> <span class="sw" style="--d:1100ms">Free</span> <span class="sw" style="--d:1150ms">within</span> <span class="sw" style="--d:1200ms">your</span> <span class="sw" style="--d:1250ms">quota.</span></p>
+</section>
 
-  <!-- WHAT YOU GET -->
-  <section class="split curtain slab" id="get" aria-labelledby="getTitle">
-    <div class="dark">
-      <h2 class="display echo h-section" id="getTitle" data-echo>What you get</h2>
-      <hr class="divider">
-      <ul class="feat">
-        <li class="glass on-dark lift">
-          <svg viewBox="0 0 26 26" fill="none" stroke="#FAF8F2" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="16" height="11" rx="2.5"/><path d="M8.5 11V8a4.5 4.5 0 0 1 9 0v3"/></svg>
-          <b>Private</b>
-          <p>Your data and results stay on hardware the club controls. Nothing goes to an outside AI service.</p>
-        </li>
-        <li class="glass on-dark lift">
-          <svg viewBox="0 0 26 26" fill="none" stroke="#FAF8F2" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M13 8v10M10 10.5c0-1.2 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2.2-3 1-3 2.2 1.3 2 3 2 3-.8 3-2"/></svg>
-          <b>Free within quotas</b>
-          <p>No bill and no credits. 2 jobs at once, 10 a day and 500 MB of storage per member.</p>
-        </li>
-        <li class="glass on-dark lift">
-          <svg viewBox="0 0 26 26" fill="none" stroke="#FAF8F2" stroke-width="1.6" aria-hidden="true"><path d="M4 18a9 9 0 1 1 18 0"/><path d="M13 18l4.5-6"/></svg>
-          <b>Measured</b>
-          <p>Every job records its time and peak memory.</p>
-        </li>
-        <li class="glass on-dark lift">
-          <svg viewBox="0 0 26 26" fill="none" stroke="#FAF8F2" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="19" height="13" rx="2"/><path d="M9 22h8M13 18v4"/></svg>
-          <b>Nothing to install</b>
-          <p>Pick a ready-made workload in your browser and press Run.</p>
-        </li>
-      </ul>
-      <p class="quiet">No installs. No bills.</p>
-    </div>
-    <div class="pale-half">
-      <div class="mini" data-spin><div class="gpu" data-gpu></div></div>
-      <div class="job-chip glass">
-        <span class="label st">Succeeded</span>
-        <strong>Small image classifier</strong>
-        <span>2 rounds · 23 s · club GPU</span>
-      </div>
-    </div>
-  </section>
+<section class="intro" id="intro">
+  <svg class="ribbon cable" id="rib1" aria-hidden="true"><path id="rib1p" class="base"/><g class="bundle"></g></svg>
+  <div class="anchor-wrap"><div class="anchor" id="anchor"></div></div>
+  <div data-reveal><p data-small>Built to turn the computers already on campus into one lab. Simulate a part, train a model or transcribe a lecture in your browser, and a lab computer does the work.</p>
+  <a class="pill light" href="#reel">See a real run</a></div>
+</section>
 
-  <!-- CAMPUS MAP -->
-  <section class="campus wrap" id="campus" aria-labelledby="campusTitle">
-    <div class="inner">
-      <div class="head">
-        <p class="label">Campus GPUs</p>
-        <h2 class="display echo h-section" id="campusTitle" data-echo>Every GPU on campus, on one map</h2>
-        <p class="campus-lede">Each GPU that joins the lab floats over the building it lives in. Members see which ones are free, then run an approved workload. Drag the campus to look around, and hold Ctrl (⌘ on a Mac) and scroll to zoom.</p>
-      </div>
-      <div class="campus-stage" data-campus-stage>
-        <img class="campus-still" src="campus-map.webp" width="1200" height="720" alt="A 3D model of the St. Paul campus with six example GPU cards hovering over campus buildings" loading="lazy">
-        <div class="campus-scene" data-campus-scene></div>
-        <div class="campus-tags" data-campus-tags></div>
-        <div class="campus-side campus-glass">
-          <ul class="campus-legend" aria-label="What the pictures mean">
-            <li><i class="status-icon status-icon--free"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12C11.2 8.6 12.4 5.2 15.6 3.6C17 6.8 15.6 10.4 12 12Z" fill="currentColor" transform="rotate(0 12 12)"/><path d="M12 12C11.2 8.6 12.4 5.2 15.6 3.6C17 6.8 15.6 10.4 12 12Z" fill="currentColor" transform="rotate(120 12 12)"/><path d="M12 12C11.2 8.6 12.4 5.2 15.6 3.6C17 6.8 15.6 10.4 12 12Z" fill="currentColor" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg></i><span><b>Free</b>, fans still</span></li>
-            <li><i class="status-icon status-icon--busy"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12C11.2 8.6 12.4 5.2 15.6 3.6C17 6.8 15.6 10.4 12 12Z" fill="currentColor" transform="rotate(0 12 12)"/><path d="M12 12C11.2 8.6 12.4 5.2 15.6 3.6C17 6.8 15.6 10.4 12 12Z" fill="currentColor" transform="rotate(120 12 12)"/><path d="M12 12C11.2 8.6 12.4 5.2 15.6 3.6C17 6.8 15.6 10.4 12 12Z" fill="currentColor" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg></i><span><b>Busy</b>, fans spinning</span></li>
-            <li><i class="status-icon status-icon--paused"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1Z" fill="currentColor"/></svg></i><span><b>Paused</b>, off hours, moon</span></li>
-            <li><i class="status-icon status-icon--offline"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M6.6 7a7.6 7.6 0 1 0 10.8 0"/></g></svg></i><span><b>Offline</b>, faded and powered down</span></li>
-          </ul>
-          <ul class="campus-list" data-campus-list aria-label="Example GPUs"></ul>
-          <p class="campus-where"><span class="campus-example">Example GPUs</span> Not real lab data.</p>
-        </div>
-        <aside class="campus-panel campus-glass" data-campus-panel hidden aria-live="polite"></aside>
-        <button class="btn primary campus-start" type="button" data-campus-start>Drag to explore</button>
-        <p class="campus-toast" data-campus-toast hidden role="status"></p>
-        <p class="campus-credit">Map data © OpenStreetMap contributors, Overture Maps Foundation</p>
-      </div>
-    </div>
-  </section>
+<section class="reelsec" id="reel">
+  <div class="reel-box" id="reelBox"></div>
+  <div class="reel-foot"><span>One part, start to finish, from one real lab run</span><button class="pill light reel-label" id="rplay" type="button">Pause</button></div>
+</section>
 
-  <!-- HOW A JOB RUNS -->
-  <section class="how wrap" id="how" aria-labelledby="howTitle">
-    <div class="inner">
-      <div class="head">
-        <p class="label">How it works</p>
-        <h2 class="display echo h-section" id="howTitle" data-echo>How a job runs</h2>
-      </div>
-      <div class="how-grid">
-        <ol class="steps">
-          <li class="glass lift"><div><b>Pick an approved workload</b><p>Choose from the list the admin trusts. Each one runs from a pinned container image.</p></div></li>
-          <li class="glass lift"><div><b>Set it up</b><p>Rounds, batch size, seed, or your own CSV table. Every setting is checked before the job is queued.</p></div></li>
-          <li class="glass lift"><div><b>Watch it train</b><p>The live log refreshes every 5 seconds, with a round counter and a loss chart.</p></div></li>
-          <li class="glass lift"><div><b>Keep the results</b><p>Download <code>metrics.json</code> and the trained <code>model.pt</code> from the job page.</p></div></li>
-        </ol>
-        <div class="tiles">
-          <figure class="tile" data-speed="-0.035">
-            <div class="panel term glass">
-              <div class="dim">job · small image classifier</div>
-              <div>worker desktop-gpu-1 claimed job</div>
-              <div>device cuda:0 · GPU ready</div>
-              <div>round 1 of 2 · done</div>
-              <div>round 2 of 2 · done</div>
-              <div class="ok">test accuracy 98.38%</div>
-              <div class="ok">Succeeded · 23 s</div>
-            </div>
-            <figcaption class="label">Live log</figcaption>
-          </figure>
-          <figure class="tile" data-speed="0.03">
-            <div class="panel chart glass">
-              <svg viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true">
-                <g stroke="#18283F" stroke-opacity=".1" stroke-width="1"><path d="M14 30H192M14 66H192M14 102H192"/></g>
-                <path d="M14 20 C46 70, 70 98, 102 108 S164 122, 190 125" fill="none" stroke="#18283F" stroke-width="2.5" stroke-linecap="round"/>
-                <circle cx="190" cy="125" r="4.5" fill="#4267AB"/>
-                <path d="M14 138H192" stroke="#18283F" stroke-opacity=".35" stroke-width="1"/>
-              </svg>
-            </div>
-            <figcaption class="label">Loss per round · illustration</figcaption>
-          </figure>
-          <figure class="tile" data-speed="0.04">
-            <div class="panel reading glass">
-              <span class="label">GPU · peak memory</span>
-              <span class="big">463 MB</span>
-              <div class="bar"><span></span></div>
-              <span class="label">of 2048 MB</span>
-            </div>
-            <figcaption class="label">GPU use</figcaption>
-          </figure>
-          <figure class="tile" data-speed="-0.02">
-            <div class="panel files glass">
-              <div>metrics.json <span>↓</span></div>
-              <div>model.pt <span>↓</span></div>
-              <div>steps.csv <span>↓</span></div>
-            </div>
-            <figcaption class="label">Results</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
-  </section>
+<div class="marq" id="marq1" aria-hidden="true"><div class="trk"></div></div>
+<div class="marq b" id="marq2" aria-hidden="true"><div class="trk"></div></div>
+<section class="work" id="work">
+  <h2 class="big" data-reveal aria-label="Start with one of these"><span class="ln" data-split>Start with</span><span class="ln out" data-split data-lag="120">one of these</span></h2>
+  <div class="grid" id="grid"></div>
+</section>
 
-  <!-- WHY IT'S SAFE -->
-  <section class="safe wrap" id="limits" aria-labelledby="safeTitle">
-    <div class="inner">
-      <div class="head">
-        <p class="label">Limits</p>
-        <h2 class="display echo h-section" id="safeTitle" data-echo>Why it's safe to share</h2>
-      </div>
-      <div class="cols">
-        <div class="glass lift">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FAF8F2" stroke-width="1.8" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>
-          <b>Sealed containers</b>
-          <p>Jobs run with no network, read-only files, a non-root user, and memory and time limits.</p>
-        </div>
-        <div class="glass lift">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FAF8F2" stroke-width="1.8" aria-hidden="true"><path d="M12 4v16M6 8h12M6 8l-3 6h6zM18 8l-3 6h6z"/></svg></span>
-          <b>Fair limits</b>
-          <p>Per-member limits keep the queue moving for everyone.</p>
-        </div>
-        <div class="glass lift">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FAF8F2" stroke-width="1.8" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <b>Honest numbers</b>
-          <p>The site never says a GPU job worked unless the job's own output proves it.</p>
-        </div>
-      </div>
-      <div class="stats">
-        <div class="stat glass lift"><span class="n">2</span><span class="label">Jobs at once</span></div>
-        <div class="stat glass pale lift"><span class="n">10</span><span class="label">Jobs a day</span></div>
-        <div class="stat glass lift"><span class="n">500 MB</span><span class="label">Storage per member</span></div>
-      </div>
-    </div>
-  </section>
+<section class="how" id="how">
+  <div class="orb" id="orb" aria-hidden="true"></div>
+  <p class="kick">How a run goes</p>
+  <p class="fill" id="fill">Describe a part in plain words. <b>Watch</b> it take shape. Press <b>Run,</b> and a lab computer does the heavy lifting. Get back something you can <b>print,</b> hand in or build on.</p>
+</section>
 
-  <!-- UNLOCK -->
-  <section class="banner dark wrap curtain slab" aria-labelledby="unlockTitle">
-    <div class="crowd" id="crowd" aria-hidden="true"></div>
-    <div class="inner">
-      <div class="strip glass on-dark">
-        <h2 class="display echo h-section" id="unlockTitle" data-echo>Unlock the GPU in your club.</h2>
-        <a class="btn light" href="#join">Request an invite</a>
+<section class="hubs" id="hubs">
+  <svg class="ribbon cable" id="rib2" aria-hidden="true"><path id="rib2p" class="base"/><g class="bundle"></g></svg>
+  <div class="pstick" id="pstick">
+    <h2 class="ptitle" id="ptitle" data-reveal aria-label="Step into your hub"><span class="ln" data-split>Step into</span><span class="ln" data-split data-lag="120">your hub</span></h2>
+    <p class="pnote">There are 28, most named after a St.&nbsp;Thomas major, with its tools inside.</p>
+    <div class="hole" id="hole"><div class="world" id="world"><canvas id="hub3d" aria-hidden="true"></canvas><div class="hcount" id="hcount"></div></div></div>
+    <div class="halo" id="halo"></div><div class="flash" id="flash"></div>
+    <div class="pin" id="pin">
+      <button class="pback" id="pback" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>All hubs</button>
+      <nav class="plist" aria-label="Hubs"><ul id="plist"></ul></nav>
+      <div class="pview">
+        <div class="pshot"><img id="pimgA" alt="" width="1600" height="1000"><img id="pimgB" alt="" width="1600" height="1000"></div>
+        <div class="pcap"><div><h3 id="pname">Robotics</h3><p id="ptools"></p></div><a class="pill light" id="popen" target="_blank" rel="noopener" href="https://lab.opencomputelab.me/hubs">Open the hub</a></div>
+        <p class="pnew">Hub pages shown in the lab's new look, rolling out soon.</p>
       </div>
     </div>
-  </section>
+    <div class="phint" id="phint"><span><span class="tw">Click</span> a hub to look inside</span><button id="pall" type="button">List all 28</button></div>
+  </div>
+</section>
 
-  <!-- WORKLOADS -->
-  <section class="train wrap" id="workloads" aria-labelledby="trainTitle">
-    <div class="inner">
-      <svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="#18283F" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#4267AB" stroke="none"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></svg>
-      <h2 class="display echo h-section" id="trainTitle" data-echo>Let's get training.</h2>
-      <div class="cards">
-        <article class="card glass lift">
-          <div class="pic digits" aria-hidden="true"></div>
-          <div class="body">
-            <div class="tags"><span>GPU</span><span>1 to 5 rounds</span></div>
-            <h3>Small image classifier</h3>
-            <p>Train a handwritten-digit recognizer and watch accuracy rise each round.</p>
-            <p class="measured">98.38% after 2 rounds, 23 s on the club&#8217;s GPU.</p>
-          </div>
-        </article>
-        <article class="card glass lift">
-          <div class="pic" aria-hidden="true">
-            <svg viewBox="0 0 120 80" fill="none" stroke="#18283F" stroke-width="1.4"><rect x="8" y="12" width="38" height="56" rx="4"/><rect x="74" y="12" width="38" height="56" rx="4"/><path d="M15 22h24M15 32h24M15 42h24M15 52h24M15 62h12M81 22h24M81 32h24M81 42h24M81 52h24M81 62h12" stroke-opacity=".35"/><path d="M52 40h15M62 35l5 5-5 5" stroke="#4267AB" stroke-width="2"/></svg>
-          </div>
-          <div class="body">
-            <div class="tags"><span>GPU</span></div>
-            <h3>PyTorch GPU check</h3>
-            <p>Proves the GPU is really doing the work.</p>
-            <p class="measured">1024 × 1024 matrix multiply: 4.2 ms on the GPU, 21.1 ms on one CPU core (5.1×).</p>
-          </div>
-        </article>
-        <article class="card glass lift">
-          <div class="pic" aria-hidden="true">
-            <svg viewBox="0 0 120 80" fill="none" stroke="#18283F" stroke-width="1.4"><rect x="10" y="10" width="100" height="60" rx="4"/><path d="M10 25h100M10 40h100M10 55h100M42 10v60M76 10v60" stroke-opacity=".35"/><rect x="77" y="11" width="32" height="58" fill="#4267AB" fill-opacity=".14" stroke="#4267AB"/></svg>
-          </div>
-          <div class="body">
-            <div class="tags"><span>CPU</span><span>Your CSV</span></div>
-            <h3>Train on your own table</h3>
-            <p>Upload a CSV and train a small model to predict one column.</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- JOIN -->
-  <section class="join" id="join" aria-labelledby="joinTitle">
-    <div class="join-l">
-      <div class="box glass">
-        <p class="label">Access</p>
-        <h2 class="display echo h-section" id="joinTitle" data-echo>Request an invite</h2>
-        <p class="lede">OpenCompute Lab is invite-only. To request access, email <a href="mailto:thom1387@stthomas.edu?subject=OpenCompute%20Lab%20invite">thom1387@stthomas.edu</a> with your name and what you would like to run.</p>
-        <p class="join-signin"><a class="btn primary" href="mailto:thom1387@stthomas.edu?subject=OpenCompute%20Lab%20invite">Request an invite</a> <a class="btn secondary" href="https://lab.opencomputelab.me">Already invited? Sign in</a></p>
-      </div>
-    </div>
-    <div class="join-r"><div class="mini" data-spin><div class="gpu" data-gpu></div></div></div>
-  </section>
-
-  <section class="wrap student-survey" id="student-survey" aria-label="Student survey" hidden>
-    <div class="inner">
-      <iframe id="student-survey-form" class="student-survey-form" title="OpenCompute Lab student survey"></iframe>
-      <p class="student-survey-share"><a href="survey/2026-12-16-opencompute-survey-qr.png">Get the survey QR code</a></p>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="foot dark wrap curtain">
-    <div class="inner">
-      <nav class="foot-links" aria-label="Footer">
-        <a href="#how">How it works</a>
-        <a href="#workloads">Workloads</a>
-        <a href="#limits">Limits</a>
-        <a href="#student-survey">Student survey</a>
-        <a href="#join">Request an invite</a>
-        <a href="https://lab.opencomputelab.me">Sign in</a>
-      </nav>
-      <div class="foot-cols">
-        <div class="foot-col">
-          <h3 class="label">Contact</h3>
-          <p>Built by Maverick Thompson</p>
-          <p><a href="mailto:thom1387@stthomas.edu">thom1387@stthomas.edu</a></p>
-          <ul class="foot-social">
-            <li><a href="https://www.linkedin.com/in/maverick-thompson-116310421" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.5c0-1.3-.02-3-1.83-3-1.83 0-2.11 1.43-2.11 2.9V21H9z"/></svg>LinkedIn</a></li>
-            <li><a href="https://github.com/MaverickThompson" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
-          </ul>
-        </div>
-        <div class="foot-col">
-          <h3 class="label">Project</h3>
-          <p>A student project: a shared GPU platform with logins, per-member limits, sealed job containers and measured results. Built in 2026.</p>
-        </div>
-        <div class="foot-col">
-          <h3 class="label">Status</h3>
-          <p>Invite-only pilot with VIBE members, who sign in online at lab.opencomputelab.me. Jobs run up to 10 minutes on the club&#8217;s GPU. Next: more workloads, a small open AI model, and more GPUs.</p>
-        </div>
-        <div class="foot-col">
-          <h3 class="label">Privacy</h3>
-          <p>This page uses no tracking cookies. The student survey asks for an email only if you want to hear about the pilot. The platform itself is invite-only.</p>
-        </div>
-      </div>
-      <p class="wordmark"><span>OpenCompute Lab</span></p>
-      <p class="fine">Built by a VIBE club member. Not a university service. Last updated November 2026.</p>
-    </div>
-  </footer>
+<section class="list" id="lab">
+  <h2>Also in the lab</h2>
+  <div id="rows"></div>
+</section>
+<section class="nums" id="nums" aria-label="The lab in numbers">
+  <div><b data-n="28">28</b><span>hubs, most named after majors, all open to everyone</span></div>
+  <div><b data-n="60" data-plus>60<em>+</em></b><span>tools you can run from a browser</span></div>
+  <div><b data-n="0" data-pre="$">$0</b><span>to use it, within your quota</span></div>
+</section>
 </main>
 
-<script src="main.js"></script>
-<script src="survey/tab.js" defer></script>
+<footer>
+  <div class="big" id="fbig">OpenCompute Lab</div>
+  <div class="fcols">
+    <div><a href="#hubs">Hubs</a><a href="#lab-studio">Studio</a><a href="#lab-file">Make a file</a><a href="#lab-work">My work</a></div>
+    <div><a href="#lab-computers">Computers</a><a href="#lab-spaces">Spaces</a><a href="#lab-vote">Vote</a><a href="#lab-help">Help</a></div>
+    <div><p>Built by Maverick Thompson at St. Thomas in Saint Paul. Free within your quota.</p><p>The recordings on this page are real runs from the lab.</p>
+      <a href="https://lab.opencomputelab.me/" target="_blank" rel="noopener">Open the lab</a><a href="mailto:thom1387@stthomas.edu">Email thom1387@stthomas.edu</a><a href="https://github.com/MaverickThompson" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <div class="fclock"><span>Saint Paul, Minnesota</span><span>Local time <b id="clock">--:--</b></span></div>
+</footer>
+<section class="loop" id="loop"><div><p>Keep scrolling to go back to the top</p><div class="lbar"><i id="lbar"></i></div></div></section>
+
+<canvas id="reel3d" aria-hidden="true"></canvas>
+<!-- the reel's clips load once someone scrolls (js/reel.js loadReel) -->
+<video class="vsrc vclip" data-src="media/simulate.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/rocket.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/board.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/forecast.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc vclip" data-src="media/audio.mp4" muted loop playsinline autoplay preload="none"></video>
+<video class="vsrc" id="vBig" data-src="media/studio.mp4" muted loop playsinline autoplay preload="none"></video>
+
 </body>
 </html>
