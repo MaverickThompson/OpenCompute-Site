@@ -1,6 +1,6 @@
 // The page script. The 3D parts load on their own afterwards, so the words and the loader never wait for three.js.
 import './lenis.js';
-import { $, L, TOUCH } from './base.js';
+import { $, L, TOUCH, frameStart, setStyle } from './base.js';
 import { splitWords, runLoader, watchReveals } from './text.js';
 import { initMenu, menuOpen } from './menu.js';
 import { initTiles, tileFrame } from './tiles.js';
@@ -32,8 +32,9 @@ const bar = document.querySelector('.bar'), heroTitle = $('#heroTitle');
 function frame(now) { requestAnimationFrame(frame); try { frameBody(now); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } } }
 function frameBody(now) {
   const t = now / 1000, vh = innerHeight, sy = scrollY;
+  frameStart();   // every rect the frame reads, before anything below writes a style
   { const dy = sy - (frameBody.y ?? sy); frameBody.y = sy; if (Math.abs(dy) > 2) bar.classList.toggle('hide', dy > 0 && sy > vh * .6 && !menuOpen()); }
-  heroTitle.style.transform = `translateY(${-Math.min(sy / vh, 1) * 160}px)`;
+  setStyle(heroTitle, 'transform', `translateY(${-Math.min(sy / vh, 1) * 160}px)`);
   cableFrame(vh);
   hubFrame(vh, sy);
   try { hubPull(vh); } catch (e) {}

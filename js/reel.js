@@ -1,5 +1,5 @@
 // The reel: a living picture in the intro that snaps open into the big run as you scroll.
-import { $, L, TOUCH, clamp, onWidthResize, reduce, st } from './base.js';
+import { $, L, TOUCH, clamp, frameStart, onWidthResize, rect, reduce, st } from './base.js';
 
 const vB = $('#vBig'), anchor = $('#anchor'), reelBox = $('#reelBox'), reelSec = $('#reel'), rlab = document.querySelector('.reel-label');
 let held = reduce;   // the Pause button under the big run
@@ -32,7 +32,8 @@ export function startReel3D(OCREEL) {
 }
 
 let rNear = null, lastP = 0, bend = 0, rT = 0, rWas = 0, rArmed = false;
-export const zone = () => { const y = L ? L.animatedScroll : scrollY, c = anchor.getBoundingClientRect(), E = reelSec.getBoundingClientRect().top + y; return [Math.min(E - innerHeight * .55, c.top + c.height / 2 + y - innerHeight * .6), E]; };   // starts when the small picture's centre is 60% down the screen
+// get: how the rects are read (the frame's rect by default; fresh() outside the frame loop)
+export const zone = (get = rect) => { const y = L ? L.animatedScroll : scrollY, c = get(anchor), E = get(reelSec).top + y; return [Math.min(E - innerHeight * .55, c.top + c.height / 2 + y - innerHeight * .6), E]; };   // starts when the small picture's centre is 60% down the screen
 export function reelFrame(t) {
   if (!R3) return;
   const [S, E] = zone(), y = scrollY;
@@ -40,8 +41,8 @@ export function reelFrame(t) {
   // phones and tablets: a finger flick keeps gliding on its own, so if it glides past the card, bring it back to the card's edge
   if (y > S && y < E) rArmed = true;
   if (!TOUCH && L && rArmed && !st.looping) {
-    if (y > E + 1 && y < E + innerHeight * 1.5 && st.lastDir > 0 && st.rp < .995) L.scrollTo(E, { immediate: true, force: true });
-    else if (y < S - 1 && y > S - innerHeight * 1.5 && st.lastDir < 0 && st.rp > .005) L.scrollTo(S, { immediate: true, force: true });
+    if (y > E + 1 && y < E + innerHeight * 1.5 && st.lastDir > 0 && st.rp < .995) { L.scrollTo(E, { immediate: true, force: true }); frameStart(); }
+    else if (y < S - 1 && y > S - innerHeight * 1.5 && st.lastDir < 0 && st.rp > .005) { L.scrollTo(S, { immediate: true, force: true }); frameStart(); }
   }
   if (st.rp >= .995 || st.rp <= .005) rArmed = y > S && y < E;
   const pt = clamp((scrollY - S) / (E - S));
@@ -55,5 +56,5 @@ export function reelFrame(t) {
   const near = y > S - innerHeight * 1.6 && y < E + innerHeight * .9;
   if (near !== rNear) { rNear = near; $('#reel3d').style.visibility = near ? 'visible' : 'hidden'; document.querySelectorAll('.vsrc').forEach(v => near && !(held && v === vB) && !reduce ? v.play().catch(() => {}) : v.pause()); }
   if (!near) return;
-  R3.render(anchor.getBoundingClientRect(), reelBox.getBoundingClientRect(), e, t, Math.abs(bend) * (1 - Math.abs(e - .5) * .6));
+  R3.render(rect(anchor), rect(reelBox), e, t, Math.abs(bend) * (1 - Math.abs(e - .5) * .6));
 }

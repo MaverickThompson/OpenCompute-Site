@@ -1,7 +1,7 @@
 // The reel card: one shader plane drawn over the page. Small, it sits on the intro's picture and cycles the tool
 // clips in duotone; as you scroll it peels open into the big run, in colour.
 import { MathUtils, Mesh, PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene, ShaderMaterial, Vector4, VideoTexture, WebGLRenderer } from 'three';
-import { COARSE } from './shared.js';
+import { pixelRatio } from './shared.js';
 import { onWidthResize } from '../resize.js';
 
 const vertexShader = `
@@ -77,7 +77,7 @@ const fragmentShader = `
 
 export function OCREEL(canvas, opts) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(COARSE ? 1.5 : 2, devicePixelRatio || 1));
+  renderer.setPixelRatio(pixelRatio());
   renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene(), camera = new PerspectiveCamera(35, 1, 1, 2e4);
   const videoTexture = v => { const t = new VideoTexture(v); t.colorSpace = SRGBColorSpace; return t; };
@@ -90,6 +90,8 @@ export function OCREEL(canvas, opts) {
   };
   const plane = new Mesh(new PlaneGeometry(1, 1, 48, 48), new ShaderMaterial({ uniforms, transparent: true, vertexShader, fragmentShader }));
   plane.frustumCulled = false; scene.add(plane);
+  // the shader compiles before the first real render (in parallel where the browser can), not mid-scroll
+  let ready = false; renderer.compileAsync(scene, camera).then(() => { ready = true; }, () => { ready = true; });
 
   // the camera sits so one scene unit is one CSS pixel, centred on the window
   let w = 1, h = 1;
@@ -108,6 +110,10 @@ export function OCREEL(canvas, opts) {
     // small and big are the two boxes' screen rectangles, p how far open (0 to 1), t the time in seconds
     render(small, big, p, t) {
       if (t - since > HOLD + CHANGE) { cur = (cur + 1) % clips.length; since = t; type = 1 - type; }
+      // hidden first: a hidden card draws nothing (main.js may set visibility too, so compare with what is there)
+      const vis = big.bottom < 0 || small.top > h && p === 0 ? 'hidden' : 'visible';
+      if (canvas.style.visibility !== vis) canvas.style.visibility = vis;
+      if (vis === 'hidden' || !ready) return;
       const k = Math.max(0, Math.min(1, (t - since - HOLD) / CHANGE));
       uniforms.uCur.value = clips[cur]; uniforms.uNext.value = clips[(cur + 1) % clips.length];
       uniforms.uT.value = k; uniforms.uType.value = type;
@@ -116,7 +122,6 @@ export function OCREEL(canvas, opts) {
       uniforms.uP.value = p; uniforms.uTw.value = .049; uniforms.uTime.value = t;
       const bw = lerp(small.width, big.width, p), bh = lerp(small.height, big.height, p);
       uniforms.uAspect.value = bw / bh; uniforms.uRadius.value = lerp(.045, .02, p);
-      canvas.style.visibility = big.bottom < 0 || small.top > h && p === 0 ? 'hidden' : 'visible';
       renderer.render(scene, camera);
     },
   };

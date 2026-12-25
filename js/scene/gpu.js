@@ -129,10 +129,12 @@ export function OCGPU(canvas) {
   let px = 0, py = 0, sx = 0, sy = 0;   // pointer, and the pointer smoothed
   addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; });
   const clock = new Clock();
-  let running = true;
+  let running = true, ready = false;
+  // the shaders compile before the first real render (in parallel where the browser can)
+  renderer.compileAsync(scene, camera).then(() => { ready = true; }, () => { ready = true; });
   function loop() {
     if (!running) return;
-    if (scrollY > innerHeight * 1.3) { requestAnimationFrame(loop); return; }   // off screen: draw nothing
+    if (!ready || scrollY > innerHeight * 1.3) { requestAnimationFrame(loop); return; }   // off screen: draw nothing
     frames.n++;
     const t = clock.getElapsedTime();
     sx += (px - sx) * .05; sy += (py - sy) * .05;

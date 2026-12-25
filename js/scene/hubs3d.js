@@ -89,6 +89,10 @@ export function OCHUBS(canvas, opts) {
     rig.plateMat.map && rig.plateMat.map.dispose();
     rig.plateMat.map = plateTexture(hub.word, hub.name); rig.plateMat.needsUpdate = true;
   }
+  // the first page's plates are on, so the shaders compile as they will be drawn, before the first real render
+  // (in parallel where the browser can), not mid-scroll
+  rigs.forEach((rig, i) => dress(rig, i));
+  let ready = false; renderer.compileAsync(scene, camera).then(() => { ready = true; }, () => { ready = true; });
 
   let vw = 1, vh = 1, gap = 4.6, tall = false;
   function resize() {
@@ -117,7 +121,7 @@ export function OCHUBS(canvas, opts) {
   let live = true;
   function loop() {
     requestAnimationFrame(loop);
-    if (!live) return;
+    if (!live || !ready) return;
     frames.n++;
     const t = clock.getElapsedTime();
     sx += (px - sx) * .05; sy += (py - sy) * .05; page += (pageTo - page) * .12;

@@ -1,5 +1,5 @@
 // The hubs: the window you fall into, the 3D hub GPUs three a page, and the list of all 28 with a picture of each.
-import { $, TOUCH, clamp } from './base.js';
+import { $, TOUCH, clamp, rect, setStyle } from './base.js';
 
 // one color per area of majors, the same as the lab's
 const ENG = '#2F5D7C', HEALTH = '#3F7458', BIZ = '#8A6420', ARTS = '#A63F2B', HUM = '#5E6B2E', ALL = '#B93A08';
@@ -72,9 +72,11 @@ export function startHubs3D(OCHUBS) {
 /* each frame: the hub window. You fall into it (hole grows, tilts, slides to centre; the world inside grows with it) */
 // module scripts run after the page is parsed, so these are all there
 const hubsSec = $('#hubs'), hole = $('#hole'), world = $('#world'), ptl = $('#ptitle'), pnote = document.querySelector('.pnote'), rib2 = $('#rib2'), hcount = $('#hcount');
+const halo = $('#halo'), flash = $('#flash'), phint = $('#phint');
+let hcountText = '';
 export function hubFrame(vh, sy) {
-  const htop = hubsSec.getBoundingClientRect().top;
-  const hubP = clamp(-htop / (vh * 1.4)); const he = hubP; const pr0 = hubsSec.getBoundingClientRect();
+  const pr0 = rect(hubsSec), htop = pr0.top;
+  const hubP = clamp(-htop / (vh * 1.4)); const he = hubP;
   { const W = innerWidth, mob = W < 760;
     const w0 = mob ? W * .78 : W * .38, h0 = mob ? vh * .34 : vh * .46, cx0 = mob ? W * .5 : W * .71, cy0 = mob ? vh * .64 : vh * .56;
     const cub = he * he * he, sh = 1 + (Math.hypot(W, vh) / Math.min(w0, h0) * 1.05 - 1) * cub, rot = .4 * cub;
@@ -82,30 +84,31 @@ export function hubFrame(vh, sy) {
     const off = he > .985;
     hole.classList.toggle('off', off);
     if (!off) {
-      hole.style.width = w0 + 'px'; hole.style.height = h0 + 'px';
-      hole.style.transform = `translate(${cx - w0 / 2}px,${cy - h0 / 2}px) rotate(${rot}rad) scale(${sh})`;
-      hole.style.borderRadius = (20 / sh) + 'px';
+      setStyle(hole, 'width', w0 + 'px'); setStyle(hole, 'height', h0 + 'px');
+      setStyle(hole, 'transform', `translate(${cx - w0 / 2}px,${cy - h0 / 2}px) rotate(${rot}rad) scale(${sh})`);
+      setStyle(hole, 'borderRadius', (20 / sh) + 'px');
       const ws = Math.min(1, Math.max((h0 * Math.cos(rot) + w0 * Math.sin(rot)) * sh / vh, (w0 * Math.cos(rot) + h0 * Math.sin(rot)) * sh / W));                       // the world grows exactly with the hole
       const sp = Math.abs(he - lastHe) * 60; lastHe = he;
-      world.style.transform = `scale(${ws / sh}) rotate(${-rot}rad)`;
-      world.style.filter = sp > .02 ? `blur(${Math.min(6, sp * 40).toFixed(1)}px)` : 'none';
-      hole.style.setProperty('--hs', `rgba(10,10,10,${.35 * (1 - he)})`);
+      setStyle(world, 'transform', `scale(${ws / sh}) rotate(${-rot}rad)`);
+      setStyle(world, 'filter', sp > .02 ? `blur(${Math.min(6, sp * 40).toFixed(1)}px)` : 'none');
+      const hs = `rgba(10,10,10,${.35 * (1 - he)})`; if (hs !== hole._hs) { hole._hs = hs; hole.style.setProperty('--hs', hs); }
       // the words and the cable fly off with the hole
-      const fly = `translate(${cx - cx0}px,${cy - cy0}px) rotate(${rot}rad) scale(${sh})`;
-      ptl.style.transformOrigin = pnote.style.transformOrigin = `${cx0}px ${cy0}px`;
-      ptl.style.transform = pnote.style.transform = fly;
-      rib2.style.transformOrigin = `${cx0}px ${cy0}px`; rib2.style.transform = `translateY(${Math.max(0, -htop)}px) ` + fly;
+      const fly = `translate(${cx - cx0}px,${cy - cy0}px) rotate(${rot}rad) scale(${sh})`, org = `${cx0}px ${cy0}px`;
+      setStyle(ptl, 'transformOrigin', org); setStyle(pnote, 'transformOrigin', org);
+      setStyle(ptl, 'transform', fly); setStyle(pnote, 'transform', fly);
+      setStyle(rib2, 'transformOrigin', org); setStyle(rib2, 'transform', `translateY(${Math.max(0, -htop)}px) ` + fly);
     }
-    { const vh_ = vh, B0 = hubsSec.getBoundingClientRect().top + sy + vh_ * 1.4;   // after the fall: three hubs a page
+    { const vh_ = vh, B0 = htop + sy + vh_ * 1.4;   // after the fall: three hubs a page
       const f = clamp((sy - B0) / (vh_ * (TOUCH ? .3 : .6)), 0, HPAGES);
       if (HUB3) { HUB3.set(f); HUB3.live(he > .35 && pr0.bottom > 0); }
-      const n = Math.min(HUBS.length - 3, Math.round(f * 3)); hcount.textContent = `${n + 1}–${Math.min(HUBS.length, n + 3)} of ${HUBS.length}`;
-      hcount.style.opacity = clamp((he - .9) * 10); }
-    $('#halo').style.opacity = he * (.15 + .25 * clamp((he - .5) / .3)) * (he > .9 ? clamp(1 - (he - .9) * 10) : 1);
-    $('#flash').style.opacity = clamp((he - .7) / .15) * clamp((1 - he) / .15) * .9;
-    $('#phint').style.opacity = he > .98 ? 1 : 0; $('#phint').style.visibility = he > .98 ? 'visible' : 'hidden';
+      const n = Math.min(HUBS.length - 3, Math.round(f * 3)), txt = `${n + 1}–${Math.min(HUBS.length, n + 3)} of ${HUBS.length}`;
+      if (txt !== hcountText) { hcountText = txt; hcount.textContent = txt; }
+      setStyle(hcount, 'opacity', String(clamp((he - .9) * 10))); }
+    setStyle(halo, 'opacity', String(he * (.15 + .25 * clamp((he - .5) / .3)) * (he > .9 ? clamp(1 - (he - .9) * 10) : 1)));
+    setStyle(flash, 'opacity', String(clamp((he - .7) / .15) * clamp((1 - he) / .15) * .9));
+    setStyle(phint, 'opacity', he > .98 ? '1' : '0'); setStyle(phint, 'visibility', he > .98 ? 'visible' : 'hidden');
     if (he < .5) pin.classList.remove('open'); }
-  ptl.style.opacity = pnote.style.opacity = 1 - clamp(he * 3);
-  const pr = hubsSec.getBoundingClientRect(); document.body.classList.toggle('dk', he > .9 && pr.bottom > vh * .5);
-  rib2.style.opacity = 1 - clamp((he - .1) * 4);
+  const po = String(1 - clamp(he * 3)); setStyle(ptl, 'opacity', po); setStyle(pnote, 'opacity', po);
+  document.body.classList.toggle('dk', he > .9 && pr0.bottom > vh * .5);
+  setStyle(rib2, 'opacity', String(1 - clamp((he - .1) * 4)));
 }
