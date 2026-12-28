@@ -29,6 +29,7 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `js/scene/gpu.js`, `js/scene/reel3d.js`, `js/scene/hubs3d.js`: the three WebGL scenes (hero GPU and its cable, the reel shader card, the hub GPUs with name plates and wires); `js/scene/shared.js` holds what they share.
 - `media/`: the recordings and posters (`media/phone/` for phones, `media/hubs/<slug>.jpg` for each hub).
 - `fonts/`, `vendor/`: copied and bundled from npm by `npm run vendor` (below). Committed, so Pages needs no build.
+- `scripts/stamp.mjs`: writes a fingerprint of each stylesheet and script into its address in `index.html`. Without it, a browser that visited before a change could show the old look for a while.
 - `scripts/vendor.mjs`, `scripts/check.mjs`: the vendoring script and a check that needs no browser.
 - `survey/`: the student survey (opencomputelab.me/survey), which the QR code opens. The previous homepage is no longer served; it stays in git history.
 - `robots.txt`, `sitemap.xml`: tell search engines what to read. Add a page to the sitemap when the site gets one.
@@ -52,6 +53,7 @@ The versions are pinned exactly in `package.json` and `package-lock.json`.
 ```
 npm ci
 npm run vendor   # rewrites vendor/ and fonts/, and prints each file's SHA-256
+npm run stamp    # after any change in css/ or js/: new addresses, so browsers don't keep the old files
 npm run check    # every referenced file exists, every module parses and loads
 ```
 
