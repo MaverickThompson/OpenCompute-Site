@@ -2,23 +2,25 @@
 // snap, and the loop back to the top. Phones and tablets (TOUCH) keep native scrolling: none of this runs there.
 import { $, L, TOUCH, clamp, fresh, frameStart, rect, setStyle, st } from './base.js';
 import { reelReady, zone } from './reel.js';
-import { HPAGES } from './hubs.js';
+import { FALL, HPAGES, eyeAt, hubsStart } from './hubs.js';
 
 const hubsSec = $('#hubs'), loop = $('#loop'), lbar = $('#lbar');
 
 /* auto-complete: stop partway and the card finishes opening (or closing) by itself; any input cancels */
-/* the hub pull: barely scroll in and it drags you the rest of the way, faster the deeper you go */
+/* the hub pull: barely scroll in and it drags you the rest of the way, faster the deeper you go, then plays the eye
+   at an even pace (about seven seconds); scrolling on goes faster, scrolling up stops it */
+const EYE_PACE = .62;   // screens a second
 let pullY = 0, pullRamp = 0, pullT = 0;
 export function hubPull(vh) {
   if (!L || st.looping || TOUCH) return;
-  const T = rect(hubsSec).top + L.animatedScroll, S = T - vh * .5, E = T + vh * 1.4, y = L.animatedScroll;
+  const T = rect(hubsSec).top + L.animatedScroll, S = T - vh * .5, E = T + vh * hubsStart(), y = L.animatedScroll;
   const now = performance.now(), dt = Math.min(.05, (now - (pullT || now)) / 1000); pullT = now;
   if (!st.pulling && st.lastDir > 0 && y > S + 8 && y < E - 4 && now - st.lastIn > 90) { st.pulling = true; pullY = y; pullRamp = 0; }
   if (!st.pulling) return;
   if (st.lastDir < 0 || pullY >= E) { st.pulling = false; return; }
   pullRamp = Math.min(1, pullRamp + dt / 1.2);
-  const e = clamp((pullY - T) / (vh * 1.4)), land = clamp((E - pullY) / (vh * .45));
-  const v = vh * 1.5 * pullRamp * Math.max(.3, clamp(e / .5)) * Math.max(.12, land);
+  const F = T + vh * FALL, e = clamp((pullY - T) / (vh * FALL)), land = clamp((F - pullY) / (vh * .45));
+  const v = pullY < F - 1 ? vh * 1.5 * pullRamp * Math.max(.3, clamp(e / .5)) * Math.max(eyeAt.len ? EYE_PACE / 1.5 : .12, land) : vh * EYE_PACE * pullRamp;
   pullY = Math.min(E, pullY + v * dt);
   L.scrollTo(pullY, { immediate: true, force: true }); frameStart();   // the page moved: read the rects again
   if (pullY >= E) { st.pulling = false; L.stop(); setTimeout(() => L.start(), 400); }
@@ -50,7 +52,7 @@ export function initScroll() {
   let hPage = 0;
   setInterval(() => {
     if (!L || TOUCH || st.looping || st.autoing || st.pulling || st.snapping || performance.now() - st.lastIn < 220) return;
-    const vh = innerHeight, B0 = hubsSec.getBoundingClientRect().top + L.animatedScroll + vh * 1.4, pl = vh * .6, y = L.targetScroll;
+    const vh = innerHeight, B0 = hubsSec.getBoundingClientRect().top + L.animatedScroll + vh * hubsStart(), pl = vh * .6, y = L.targetScroll;
     if (y < B0 - 2 || y > B0 + HPAGES * pl + 2) { hPage = y < B0 ? 0 : HPAGES; return; }
     const k = (y - B0) / pl, stops = [...Array(Math.floor(HPAGES) + 1).keys(), HPAGES];
     // a little nudge is enough: past 12% of a page in the direction you scrolled, it goes on to the next three

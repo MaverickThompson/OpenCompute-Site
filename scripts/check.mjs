@@ -60,9 +60,17 @@ register('data:text/javascript,' + encodeURIComponent(`
     for (const k in map) if (k.endsWith('/') && s.startsWith(k)) return next(new URL(map[k] + s.slice(k.length), base).href, c);
     return next(s, c);
   }`));
-for (const [f, fn] of [['gpu.js', 'OCGPU'], ['reel3d.js', 'OCREEL'], ['hubs3d.js', 'OCHUBS']]) {
+for (const [f, fn] of [['gpu.js', 'OCGPU'], ['reel3d.js', 'OCREEL'], ['hubs3d.js', 'OCHUBS'], ['eye.js', 'OCEYE']]) {
   try { const m = await import(root + 'js/scene/' + f); if (typeof m[fn] !== 'function') fail(`js/scene/${f} has no ${fn}`); }
   catch (e) { fail(`js/scene/${f} does not load: ${e.message}`); }
+}
+
+// 5b. the eye swaps its pupil for the hubs only while the lids are shut, and ends wide enough to clear the corners
+{
+  const { eyeState, HUBS_SEEN } = await import(root + 'js/scene/eye.js');
+  for (const e of [HUBS_SEEN - .001, HUBS_SEEN]) if (eyeState(1, e, 3, 3.8).open > .02) fail(`the eye is open at ${e}, when the hubs appear in it`);
+  if (eyeState(1, 1, 3, 3.8).zoom < 3.8 || eyeState(1, 1, 3, 3.8).hubs !== 1) fail('the iris does not cover the screen at the end');
+  for (let e = 0; e <= 1; e += .001) for (const [k, v] of Object.entries(eyeState(1, e, 3, 3.8))) if ([v].flat().some(x => !Number.isFinite(x))) fail(`eyeState(${e.toFixed(3)}).${k} is not a number`);
 }
 
 // 6. a cable rewritten in place has the same vertices and normals as a new TubeGeometry along the same curve
