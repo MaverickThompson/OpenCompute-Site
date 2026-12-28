@@ -22,8 +22,9 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `js/extras.js`: the two marquees, the "How a run goes" words that light up as you read, the 28 / 60+ / $0 counters, and the footer letters and Saint Paul clock.
 - `js/cables.js`: the two cable bundles (`#rib1` into the intro, `#rib2` falling into the hubs window).
 - `js/reel.js`: the run card that opens from the small picture into the big run, its hold and the 1.3 s cap.
-- `js/hubs.js`: the hub fall-in (hole, world, flash, halo), the list of 28 hubs with the pin and pictures.
+- `js/hubs.js`: the hub fall-in (hole, world, flash, halo), the eye's place in the scroll (`eyeAt`, 4.4 screens, 3.4 on touch, 0 with reduced motion), the list of 28 hubs with the pin and pictures.
 - `js/scroll.js`: the scroll cap, auto-complete, the hub pull and snap, and the loop back to the top. On touch screens (`pointer: coarse`) none of it runs: native scrolling.
+- `js/scene/eye.js`: the eye in the hubs window, one WebGL2 shader and no pictures: it looks out of the window, you fall in, it breaks into printed ornaments that merge down to one, and it blinks and opens onto the hubs. `eyeState()` holds the timing, step by step. Our own drawing, after the pacing of a clip Maverick picked.
 - `js/scene/gpu.js`, `js/scene/reel3d.js`, `js/scene/hubs3d.js`: the three WebGL scenes (hero GPU and its cable, the reel shader card, the hub GPUs with name plates and wires); `js/scene/shared.js` holds what they share.
 - `media/`: the recordings and posters (`media/phone/` for phones, `media/hubs/<slug>.jpg` for each hub).
 - `fonts/`, `vendor/`: copied and bundled from npm by `npm run vendor` (below). Committed, so Pages needs no build.

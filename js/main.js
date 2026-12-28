@@ -4,7 +4,7 @@ import { $, L, TOUCH, frameStart, setStyle } from './base.js';
 import { splitWords, runLoader, watchReveals } from './text.js';
 import { initMenu, menuOpen } from './menu.js';
 import { initTiles, tileFrame } from './tiles.js';
-import { initHubs, hubPictures, startHubs3D, hubFrame } from './hubs.js';
+import { initHubs, hubPictures, startHubs3D, startEye, noEye, hubFrame } from './hubs.js';
 import { initCables, cableFrame } from './cables.js';
 import { initReel, loadReel, startReel3D, reelFrame } from './reel.js';
 import { initScroll, hubPull, loopFrame } from './scroll.js';
@@ -36,7 +36,7 @@ function frameBody(now) {
   { const dy = sy - (frameBody.y ?? sy); frameBody.y = sy; if (Math.abs(dy) > 2) bar.classList.toggle('hide', dy > 0 && sy > vh * .6 && !menuOpen()); }
   setStyle(heroTitle, 'transform', `translateY(${-Math.min(sy / vh, 1) * 160}px)`);
   cableFrame(vh);
-  hubFrame(vh, sy);
+  hubFrame(vh, sy, t);
   try { hubPull(vh); } catch (e) {}
   loopFrame(vh);
   try { tileFrame(vh); } catch (e) {}
@@ -62,7 +62,7 @@ const whenNear = (el, margin, start) => { const o = new IntersectionObserver(es 
 const afterScroll = fn => scrollY > 0 ? fn() : addEventListener('scroll', fn, { once: true, passive: true });
 // the hub GPUs also start in idle time once someone scrolls, so building them doesn't land mid-flick a screen before the hubs
 let hubs3D = false;
-const startHubs = () => { if (hubs3D) return; hubs3D = true; import('./scene/hubs3d.js').then(({ OCHUBS }) => startHubs3D(OCHUBS), hideCanvas('#hub3d')); };
+const startHubs = () => { if (hubs3D) return; hubs3D = true; import('./scene/eye.js').then(startEye, noEye); import('./scene/hubs3d.js').then(({ OCHUBS }) => startHubs3D(OCHUBS), hideCanvas('#hub3d')); };
 // start them only once the page has sat still for 700 ms, so the build never lands in a flick (a phone pauses its frames for it)
 let lastMove = performance.now(); addEventListener('scroll', () => { lastMove = performance.now(); }, { passive: true });
 const idle = fn => { const go = () => (hubs3D ? 0 : performance.now() - lastMove > 700 ? fn() : setTimeout(() => idle(fn), 400));
