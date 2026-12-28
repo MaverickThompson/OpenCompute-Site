@@ -9,6 +9,7 @@ import { initCables, cableFrame } from './cables.js';
 import { initReel, loadReel, startReel3D, reelFrame } from './reel.js';
 import { initScroll, hubPull, loopFrame } from './scroll.js';
 import { initExtras, extrasFrame } from './extras.js';
+import { startBackdrop, backdropFrame } from './backdrop.js';
 
 L && L.stop();
 if (TOUCH) { document.documentElement.classList.add('touch'); document.querySelectorAll('.tw').forEach(e => e.textContent = 'Tap'); }   // phones and tablets: native finger scrolling, no scroll-jacking
@@ -42,6 +43,7 @@ function frameBody(now) {
   try { tileFrame(vh); } catch (e) {}
   try { reelFrame(t); } catch (e) {}
   extrasFrame(vh);   // after hubFrame: it may turn the logo white over the dark panel
+  backdropFrame(vh, sy, t);
   const solid = sy > vh * .8 && !document.body.classList.contains('dk') && !menuOpen();   // after extrasFrame: it sets dk last
   if (solid !== frameBody.solid) { frameBody.solid = solid; bar.classList.toggle('solid', solid); }
 }
@@ -56,6 +58,7 @@ const hideCanvas = id => () => { $(id).style.display = 'none'; };
 requestAnimationFrame(() => setTimeout(() => import('./scene/gpu.js').then(({ OCGPU }) => {
   try { OCGPU($('#gpu3d'), { exitX: .9 }); } catch (e) { hideCanvas('#gpu3d')(); }
 }, hideCanvas('#gpu3d'))));
+requestAnimationFrame(() => setTimeout(() => import('./scene/backdrop.js').then(startBackdrop, hideCanvas('#backdrop'))));
 // the reel's clips and card, and the hub GPUs, start about a screen and a half before their sections. The reel is that
 // close to the top already, so it also waits for the first scroll: a page that is only opened fetches none of it.
 const whenNear = (el, margin, start) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: margin + ' 0px' }); o.observe(el); };

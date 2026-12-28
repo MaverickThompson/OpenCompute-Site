@@ -60,7 +60,7 @@ register('data:text/javascript,' + encodeURIComponent(`
     for (const k in map) if (k.endsWith('/') && s.startsWith(k)) return next(new URL(map[k] + s.slice(k.length), base).href, c);
     return next(s, c);
   }`));
-for (const [f, fn] of [['gpu.js', 'OCGPU'], ['reel3d.js', 'OCREEL'], ['hubs3d.js', 'OCHUBS'], ['eye.js', 'OCEYE']]) {
+for (const [f, fn] of [['gpu.js', 'OCGPU'], ['reel3d.js', 'OCREEL'], ['hubs3d.js', 'OCHUBS'], ['eye.js', 'OCEYE'], ['backdrop.js', 'OCBACKDROP']]) {
   try { const m = await import(root + 'js/scene/' + f); if (typeof m[fn] !== 'function') fail(`js/scene/${f} has no ${fn}`); }
   catch (e) { fail(`js/scene/${f} does not load: ${e.message}`); }
 }
