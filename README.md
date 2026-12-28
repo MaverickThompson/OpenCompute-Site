@@ -29,6 +29,8 @@ No build step at serve time, no tracking, no cookies, no forms, and no outside r
 - `fonts/`, `vendor/`: copied and bundled from npm by `npm run vendor` (below). Committed, so Pages needs no build.
 - `scripts/vendor.mjs`, `scripts/check.mjs`: the vendoring script and a check that needs no browser.
 - `survey/`: the student survey (opencomputelab.me/survey), which the QR code opens. The previous homepage is no longer served; it stays in git history.
+- `robots.txt`, `sitemap.xml`: tell search engines what to read. Add a page to the sitemap when the site gets one.
+- `media/share.jpg`: the 1200 x 630 picture shown when someone shares the link (a screenshot of the top of the page).
 - `CNAME`, `.nojekyll`, `favicon.svg`: for GitHub Pages and the tab icon.
 
 ## Run it on your own computer

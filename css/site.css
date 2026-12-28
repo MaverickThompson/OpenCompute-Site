@@ -264,5 +264,6 @@ footer.in .big .fl{transform:none}
   #menu{grid-template-columns:1fr 1fr;padding-top:76px}#menu li a{font-size:24px}
 }
 @media (max-width:370px){.pills .dark{display:none}}
-@media (max-width:560px){.pills .lab{display:none}}   /* no room on a phone: the menu has Open the lab */
+@media (max-width:560px){.pills .dark{display:none}}   /* no room on a phone for both: Join the pilot stays, and Start a job only scrolls the page */
+@media (max-width:374px){.pills{gap:4px}.pills .pill{padding-inline:10px;font-size:13px}.bar .logo{font-size:13px;gap:6px}}   /* the smallest phones */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

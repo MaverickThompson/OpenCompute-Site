@@ -22,6 +22,13 @@ for (const [, a] of html.matchAll(/<a ([^>]*)>/g)) {
   const onPage = href.startsWith('#lab-') ? readFileSync(root + 'js/main.js', 'utf8').includes(`['${href.slice(5)}', `) : html.includes(`id="${href.slice(1)}"`);
   if (href.startsWith('#') && !onPage) fail(`index.html links to ${href}, which is not on the page`);
 }
+// what search engines and link previews read
+const SITE = 'https://opencomputelab.me/';
+JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+if (!html.includes(`<link rel="canonical" href="${SITE}">`)) fail('index.html has no canonical link to the site');
+need(html.match(/property="og:image" content="([^"]+)"/)[1].replace(SITE, ''), 'og:image');
+if (!readFileSync(root + 'robots.txt', 'utf8').includes(`Sitemap: ${SITE}sitemap.xml`)) fail('robots.txt does not name the sitemap');
+for (const [, u] of readFileSync(root + 'sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) need(u.replace(SITE, '') || 'index.html', 'sitemap.xml');
 const map = JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
 for (const f of Object.values(map)) need(f.replace('./', ''), 'import map');
 for (const css of ['css/fonts.css', 'css/site.css', 'css/tokens.css'])
