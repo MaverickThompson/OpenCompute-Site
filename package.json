@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "vendor": "node scripts/vendor.mjs",
+    "stamp": "node scripts/stamp.mjs",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {

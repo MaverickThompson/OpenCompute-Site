@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
 import { build } from 'esbuild';
+import { stamp } from './stamp.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 let bad = 0;
@@ -12,7 +13,8 @@ const need = (f, why) => existsSync(root + f) || fail(`${f} is missing (${why})`
 
 // 1. what index.html and the CSS point at
 const html = readFileSync(root + 'index.html', 'utf8');
-for (const [, f] of html.matchAll(/(?:src|href|data-src)="(?!https?:|#|mailto:)([^"]+)"/g)) need(f, 'index.html');
+for (const [, f] of html.matchAll(/(?:src|href|data-src)="(?!https?:|#|mailto:)([^"]+)"/g)) need(f.split('?')[0], 'index.html');
+if (stamp(html, root) !== html) fail('index.html asks for an older version of a stylesheet or script: run npm run stamp');
 // every link out of the page goes to the lab or a named profile, and a new tab never gets this page's window
 for (const [, a] of html.matchAll(/<a ([^>]*)>/g)) {
   const href = a.match(/href="([^"]*)"/)?.[1] ?? '';
@@ -30,7 +32,7 @@ need(html.match(/property="og:image" content="([^"]+)"/)[1].replace(SITE, ''), '
 if (!readFileSync(root + 'robots.txt', 'utf8').includes(`Sitemap: ${SITE}sitemap.xml`)) fail('robots.txt does not name the sitemap');
 for (const [, u] of readFileSync(root + 'sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) need(u.replace(SITE, '') || 'index.html', 'sitemap.xml');
 const map = JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
-for (const f of Object.values(map)) need(f.replace('./', ''), 'import map');
+for (const f of Object.values(map)) need(f.replace('./', '').split('?')[0], 'import map');
 for (const css of ['css/fonts.css', 'css/site.css', 'css/tokens.css'])
   for (const [, f] of readFileSync(root + css, 'utf8').matchAll(/url\((?!data:)([^)]+)\)/g)) need('css/' + f, css);
 
