@@ -1,8 +1,8 @@
-// The marquees, the "How a run goes" words, the counters, the footer letters and clock, and the cursor dot.
+// The marquees, the "How a run goes" words, the counters, and the footer letters and clock.
 import { $, L, TOUCH, clamp, onWidthResize, rect, reduce, setStyle } from './base.js';
 
-const FINE = !TOUCH && matchMedia('(hover: hover) and (pointer: fine)').matches;   // no custom cursor on touch or (hover:none)
-let lit = -1, m1, m2, w1 = 0, w2 = 0, x1 = 0, x2 = 0, sk = 0, fill, fws = [], how, orb, cur, mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+const FINE = !TOUCH && matchMedia('(hover: hover) and (pointer: fine)').matches;
+let lit = -1, m1, m2, w1 = 0, w2 = 0, x1 = 0, x2 = 0, sk = 0, fill, fws = [], how, orb, mx = innerWidth / 2;
 
 export function initExtras() {
   /* marquees: majors, then tools */
@@ -45,12 +45,8 @@ export function initExtras() {
   const clk = $('#clock'), tick = () => clk.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', second: '2-digit' });
   tick(); setInterval(tick, 1000);
 
-  /* the cursor: a small dot everywhere, "Open" over the hub 3D view */
-  if (!FINE) return;
-  cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true'); cur.innerHTML = '<span>Open</span>';
-  document.body.appendChild(cur); document.documentElement.classList.add('cursor');
-  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.classList.toggle('on',!!(e.target.closest && e.target.closest('#hub3d'))); cur.classList.remove('hide'); }, { passive: true });
-  document.addEventListener('pointerleave', () => cur.classList.add('hide'));
+  /* where the mouse is, for the drifting light behind "How a run goes" */
+  if (FINE) addEventListener('pointermove', e => { mx = e.clientX; }, { passive: true });
 }
 
 export function extrasFrame(vh) {
@@ -66,5 +62,4 @@ export function extrasFrame(vh) {
   const hr = rect(how);
   if (hr.top < 60 && hr.bottom > 60) document.body.classList.add('dk');   // the logo turns white over the dark panel (after hubFrame's toggle)
   if (!TOUCH && hr.bottom > 0 && hr.top < vh) setStyle(orb, 'transform', `translate3d(${(mx / innerWidth - .5) * -60}px,${(hr.top / vh) * -120}px,0)`);
-  if (cur) { cx += (mx - cx) * .2; cy += (my - cy) * .2; setStyle(cur, 'transform', `translate3d(${cx}px,${cy}px,0)`); }
 }
