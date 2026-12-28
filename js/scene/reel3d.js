@@ -31,14 +31,14 @@ const fragmentShader = `
       uniform float uT; uniform float uType; uniform float uColor; uniform float uWhich;
       uniform float uAspect; uniform float uAspA; uniform float uAspB; uniform float uRadius; varying vec2 vUv; varying float vP;
       const vec3 BLUE = vec3(0.12,0.12,0.13);
-      const vec3 PALE = vec3(0.93,0.92,0.9);
+      const vec3 PALE = vec3(0.94);
       vec2 cover(vec2 uv, float box, float img){ vec2 s = box > img ? vec2(1.0, img/box) : vec2(box/img, 1.0); return (uv-0.5)*s+0.5; }
       vec3 blurT(sampler2D t, vec2 uv, float r){
         vec3 c = vec3(0.0); float n = 0.0;
         for (int i=-2;i<=2;i++) for (int j=-2;j<=2;j++){ c += texture2D(t, uv + vec2(float(i),float(j))*r).rgb; n += 1.0; }
         return c/n;
       }
-      vec3 duo(vec3 c){ float l = dot(c, vec3(0.299,0.587,0.114)); return mix(vec3(0.07,0.07,0.075), vec3(0.93,0.92,0.9), smoothstep(0.05,0.95,l)); }
+      vec3 duo(vec3 c){ float l = dot(c, vec3(0.299,0.587,0.114)); return mix(vec3(0.07,0.07,0.075), vec3(0.94), smoothstep(0.05,0.95,l)); }
       float ease(float t){ return t<0.5 ? 4.0*t*t*t : 1.0-pow(-2.0*t+2.0,3.0)/2.0; }
       void main(){
         vec2 q = abs(vUv-0.5)*vec2(uAspect,1.0); vec2 r = vec2(0.5*uAspect,0.5) - uRadius;

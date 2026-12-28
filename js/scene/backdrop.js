@@ -1,4 +1,4 @@
-// The page's backdrop: a sheet of warm paper with a few fine drafting marks and numbers, in three depths that scroll at different
+// The page's backdrop: a sheet of white paper with a few fine drafting marks and numbers, in three depths that scroll at different
 // speeds, so the page seems to float over them. OCBACKDROP() draws the marks once into three tiling pictures (each of
 // a picture's red, green and blue holds one set of marks), and a small WebGL2 shader inks, layers and slowly fades them.
 // Our own drawing, after the look of a clip Maverick picked.
@@ -57,7 +57,7 @@ function farSheet(T, k) {
   }
   return s.c;
 }
-// middle: right-angled traces and dots, then small red numbers, then small blue ones, all on one 32 px grid
+// middle: right-angled traces and dots, then two sets of small numbers, all on one 32 px grid
 export const CELL = 32;
 function markSheet(T, k) {
   const s = sheet(T, k), r = seeded(21), N = T / CELL, at = i => ((i % N + N) % N) * CELL + CELL / 2;
@@ -94,7 +94,7 @@ uniform sampler2D uFar, uMarks, uNear;
 uniform vec2 uSize; uniform vec3 uY; uniform vec3 uTile; uniform vec4 uCalm[${CALM}]; uniform float uSoft[${CALM}];
 uniform float uK, uT, uFade, uGain; uniform int uN;
 out vec4 frag;
-const vec3 INDIGO = vec3(.13, .19, .47), NIGHT = vec3(.12, .12, .22), MAGENTA = vec3(.78, .06, .36), RUST = vec3(.8, .27, .1), BLUE = vec3(.05, .27, .52);
+const vec3 LINE = vec3(.2), BLACK = vec3(.06), DARK = vec3(.12), MID = vec3(.45), GRAY = vec3(.3);   // black and white, as Maverick asked
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y); }
@@ -113,19 +113,19 @@ void main(){
   vec3 far = texture(uFar, pl / uTile.x).rgb, mk = texture(uMarks, pm / uTile.y).rgb, nr = texture(uNear, pn / uTile.z, 1.6).rgb;
   vec3 c = vec3(1);
   float sw = smoothstep(.25, .75, wave + (a - .5) * .9);                       // one sheet of lines gives way to the other, patch by patch
-  c = ink(c, INDIGO, mix(far.r, far.g, sw) * (.1 + .4 * smoothstep(.2, .85, a)) * g);
+  c = ink(c, LINE, mix(far.r, far.g, sw) * (.1 + .4 * smoothstep(.2, .85, a)) * g);
   // numbers come and go one at a time
   vec2 id = floor(pm / ${CELL}.); float n = h1(id), on = smoothstep(.0, .3, sin(drift * 1.5 + n * 6.283) + (m - .52) * 5.);
-  c = ink(c, NIGHT, mk.r * (.1 + .25 * smoothstep(.3, .75, m)) * g);
-  c = ink(c, h1(floor(id / 3.) + 5.) < .68 ? MAGENTA : RUST, mk.g * on * .6 * g);
-  c = ink(c, BLUE, mk.b * on * .6 * g);
+  c = ink(c, BLACK, mk.r * (.1 + .25 * smoothstep(.3, .75, m)) * g);
+  c = ink(c, h1(floor(id / 3.) + 5.) < .68 ? DARK : MID, mk.g * on * .6 * g);
+  c = ink(c, GRAY, mk.b * on * .6 * g);
   float q = smoothstep(.0, .6, sin(drift + h1(floor(pn / (uTile.z / 6.)) + 2.) * 6.283));
-  c = ink(c, MAGENTA, nr.r * q * .34 * g); c = ink(c, BLUE, nr.g * q * .3 * g); c = ink(c, NIGHT, nr.b * q * .4 * g);
+  c = ink(c, DARK, nr.r * q * .34 * g); c = ink(c, GRAY, nr.g * q * .3 * g); c = ink(c, BLACK, nr.b * q * .4 * g);
 
-  // the paper: warm, a little lilac in places, darker toward the top and bottom edges
-  vec3 paper = mix(vec3(.914, .910, .862), vec3(.922, .906, .898), smoothstep(.45, .8, vn(pl / 420. + 60.)));
+  // the paper: white, a little gray in places, darker toward the top and bottom edges
+  vec3 paper = mix(vec3(.945), vec3(.915), smoothstep(.45, .8, vn(pl / 420. + 60.)));
   float edge = smoothstep(.55, 1.15, length((u - .5) * vec2(1.25, 1.75)));
-  paper *= mix(vec3(1), vec3(.85, .85, .81), edge * (1. - .6 * calm));
+  paper *= mix(vec3(1), vec3(.85), edge * (1. - .6 * calm));
   frag = vec4(paper * c + (h1(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;
 

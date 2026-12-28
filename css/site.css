@@ -27,7 +27,7 @@ h1,h2,h3,.big{font-family:var(--disp);font-weight:600;letter-spacing:-.035em;tex
 
 /* top bar */
 .bar{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:space-between;padding:20px var(--gut);pointer-events:none;transition:transform .3s var(--out),background .3s,backdrop-filter .3s}
-.bar.solid{background:rgba(233,232,220,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bar.solid{background:rgba(239,239,239,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .bar>*{pointer-events:auto}
 .bar.hide:not(:focus-within){transform:translateY(-110%)}
 .logo{white-space:nowrap;font-weight:500;letter-spacing:-.01em;display:flex;gap:10px;align-items:center;min-height:44px;transition:color .2s}
@@ -194,7 +194,7 @@ footer .big{font-size:calc((100vw - 2*var(--gut) - 17px)/8.4);white-space:nowrap
 .marq .trk span:nth-child(even){-webkit-text-stroke:1.5px var(--ink);color:transparent}
 .marq .trk span::after{content:"";width:.22em;height:.22em;border-radius:50%;background:var(--accent);display:inline-block}
 .marq.b{padding:0 0 6vh}
-.marq.b .trk{font-size:clamp(28px,4vw,64px);color:#7A756B}   /* over 3:1 on the page, enough for text this large */
+.marq.b .trk{font-size:clamp(28px,4vw,64px);color:#757575}   /* over 3:1 on the page, enough for text this large */
 .marq.b .trk span:nth-child(even){-webkit-text-stroke:0;color:var(--mute)}
 .marq.b .trk span::after{width:.3em;height:.3em;background:var(--line)}
 
@@ -230,7 +230,7 @@ footer.in .big .fl{transform:none}
 @media (prefers-reduced-motion:reduce){.grain{display:none}}
 /* phones: keep only what the phone's compositor can do for free */
 .touch .grain{display:none}
-.touch .bar.solid{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(233,232,220,.97)}
+.touch .bar.solid{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(239,239,239,.97)}
 .touch .how .orb{filter:none;transform:none!important;opacity:.7}
 .touch .marq .trk{animation:mq 38s linear infinite}
 .touch .marq.b .trk{animation-duration:46s;animation-direction:reverse}
